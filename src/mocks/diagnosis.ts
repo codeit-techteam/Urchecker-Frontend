@@ -1,0 +1,455 @@
+import type { DiagnosisCategory, DiagnosisCategoryConfig, DiagnosisResult, PropertyCase } from '@/types';
+
+export const diagnosisCategories: DiagnosisCategoryConfig[] = [
+  {
+    id: 'ceiling_leaks',
+    title: 'Ceiling Leaks',
+    description: 'Water marks, dripping, or damp patches on the ceiling',
+    icon: 'droplets',
+    referenceImages: [],
+    questions: [
+      {
+        id: 'cl_1',
+        type: 'yes_no',
+        prompt: 'Is water actively dripping right now?',
+        required: true,
+      },
+      {
+        id: 'cl_2',
+        type: 'single',
+        prompt: 'Where is the leak most visible?',
+        required: true,
+        options: [
+          { id: 'centre', label: 'Centre of the ceiling' },
+          { id: 'corner', label: 'Near a corner / wall joint' },
+          { id: 'light', label: 'Around a light or fan' },
+          { id: 'bathroom_above', label: 'Below a bathroom upstairs' },
+        ],
+      },
+      {
+        id: 'cl_3',
+        type: 'single',
+        prompt: 'When did you first notice it?',
+        options: [
+          { id: 'today', label: 'Today' },
+          { id: 'week', label: 'This week' },
+          { id: 'month', label: 'This month' },
+          { id: 'longer', label: 'More than a month ago' },
+        ],
+      },
+      {
+        id: 'cl_4',
+        type: 'multiple',
+        prompt: 'What else do you notice? (select all that apply)',
+        options: [
+          { id: 'smell', label: 'Musty smell' },
+          { id: 'paint', label: 'Peeling paint' },
+          { id: 'bulge', label: 'Ceiling bulge / soft patch' },
+          { id: 'electric', label: 'Nearby electrical fittings' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dampness',
+    title: 'Dampness',
+    description: 'Moisture, peeling paint, or salt deposits on walls',
+    icon: 'cloud-rain',
+    referenceImages: [],
+    questions: [
+      {
+        id: 'dm_1',
+        type: 'single',
+        prompt: 'Where is the dampness?',
+        required: true,
+        options: [
+          { id: 'external', label: 'External wall' },
+          { id: 'internal', label: 'Internal wall' },
+          { id: 'bathroom', label: 'Bathroom wall' },
+          { id: 'basement', label: 'Near floor / skirting' },
+        ],
+      },
+      {
+        id: 'dm_2',
+        type: 'yes_no',
+        prompt: 'Does it get worse during or after rain?',
+        required: true,
+      },
+      {
+        id: 'dm_3',
+        type: 'single',
+        prompt: 'How large is the affected area?',
+        options: [
+          { id: 'small', label: 'Small patch (< 1 ft)' },
+          { id: 'medium', label: 'Medium (1–3 ft)' },
+          { id: 'large', label: 'Large section of wall' },
+        ],
+      },
+      {
+        id: 'dm_4',
+        type: 'text',
+        prompt: 'Any other details Mr. Checker should know?',
+      },
+    ],
+  },
+  {
+    id: 'wall_cracks',
+    title: 'Wall Cracks',
+    description: 'Hairline or wider cracks on walls or near beams',
+    icon: 'split',
+    referenceImages: [],
+    questions: [
+      {
+        id: 'wc_1',
+        type: 'single',
+        prompt: 'What does the crack look like?',
+        required: true,
+        options: [
+          { id: 'hairline', label: 'Hairline / thin' },
+          { id: 'wide', label: 'Wider than a coin edge' },
+          { id: 'diagonal', label: 'Diagonal across wall' },
+          { id: 'step', label: 'Stepped pattern in masonry' },
+        ],
+      },
+      {
+        id: 'wc_2',
+        type: 'yes_no',
+        prompt: 'Has the crack grown in the last few weeks?',
+        required: true,
+      },
+      {
+        id: 'wc_3',
+        type: 'single',
+        prompt: 'Where is it located?',
+        options: [
+          { id: 'plaster', label: 'Only in plaster / paint' },
+          { id: 'corner', label: 'Corner of door/window' },
+          { id: 'beam', label: 'Near beam or column' },
+          { id: 'floor', label: 'From floor upwards' },
+        ],
+      },
+      {
+        id: 'wc_4',
+        type: 'image',
+        prompt: 'Optionally add a clear photo of the crack',
+      },
+    ],
+  },
+  {
+    id: 'bathroom_problems',
+    title: 'Bathroom Problems',
+    description: 'Seepage, tiles, plumbing or waterproofing issues',
+    icon: 'bath',
+    referenceImages: [],
+    questions: [
+      {
+        id: 'bp_1',
+        type: 'multiple',
+        prompt: 'What issues are you facing?',
+        required: true,
+        options: [
+          { id: 'floor_wet', label: 'Floor stays wet / seepage' },
+          { id: 'tile', label: 'Loose or hollow tiles' },
+          { id: 'smell', label: 'Persistent smell' },
+          { id: 'below', label: 'Leak affecting floor below' },
+        ],
+      },
+      {
+        id: 'bp_2',
+        type: 'yes_no',
+        prompt: 'Was the bathroom recently renovated?',
+      },
+      {
+        id: 'bp_3',
+        type: 'single',
+        prompt: 'How old is the waterproofing (if known)?',
+        options: [
+          { id: 'new', label: 'Less than 2 years' },
+          { id: 'mid', label: '2–7 years' },
+          { id: 'old', label: 'More than 7 years / unknown' },
+        ],
+      },
+      {
+        id: 'bp_4',
+        type: 'text',
+        prompt: 'Describe when the problem is worst (e.g. after shower)',
+      },
+    ],
+  },
+  {
+    id: 'electrical_problems',
+    title: 'Electrical Problems',
+    description: 'Sparking, trips, heating switches or wiring concerns',
+    icon: 'zap',
+    referenceImages: [],
+    questions: [
+      {
+        id: 'ep_1',
+        type: 'single',
+        prompt: 'What is the main symptom?',
+        required: true,
+        options: [
+          { id: 'trip', label: 'MCB / ELCB keeps tripping' },
+          { id: 'spark', label: 'Sparking or burning smell' },
+          { id: 'heat', label: 'Switches / boards feel hot' },
+          { id: 'flicker', label: 'Lights flicker often' },
+        ],
+      },
+      {
+        id: 'ep_2',
+        type: 'yes_no',
+        prompt: 'Have you noticed any burning smell or smoke?',
+        required: true,
+      },
+      {
+        id: 'ep_3',
+        type: 'single',
+        prompt: 'Which area is affected?',
+        options: [
+          { id: 'kitchen', label: 'Kitchen' },
+          { id: 'bathroom', label: 'Bathroom' },
+          { id: 'room', label: 'Bedroom / living room' },
+          { id: 'main', label: 'Main distribution board' },
+        ],
+      },
+      {
+        id: 'ep_4',
+        type: 'text',
+        prompt: 'Any recent electrical work or new appliances?',
+      },
+    ],
+  },
+];
+
+export const mockDiagnosisResults: Record<DiagnosisCategory | 'other', DiagnosisResult> = {
+  ceiling_leaks: {
+    id: 'diag_ceiling',
+    category: 'ceiling_leaks',
+    title: 'Likely ceiling seepage from above',
+    summary: 'Water marks and possible active seepage suggest moisture from a bathroom or terrace above.',
+    likelyCause: 'Failed waterproofing or pipe joint leak above the affected ceiling area.',
+    urgency: 'high',
+    explanation:
+      'Ceiling stains often start small but can hide soft plaster. If water is near electrical fittings, treat it as urgent. The durable fix is finding the water source — not only repainting.',
+    sources: [
+      'NBC / common residential waterproofing practice',
+      'Home inspection field patterns for Indian apartments',
+    ],
+    referenceImages: [],
+    recommendedSteps: [
+      'Keep the area dry and place a bucket if dripping',
+      'Avoid drilling or hanging loads on the wet patch',
+      'Check the bathroom/terrace directly above',
+      'Book a waterproofing inspection if seepage continues',
+    ],
+    materials: ['Bucket', 'Dry cloths', 'Temporary sealant (optional)'],
+    safetyPrecautions: ['Switch off nearby lights if water is close to fittings'],
+    createdAt: new Date().toISOString(),
+  },
+  dampness: {
+    id: 'diag_damp',
+    category: 'dampness',
+    title: 'Wall dampness — moisture ingress likely',
+    summary: 'Damp patches usually mean water is entering through external walls, plumbing, or rising moisture.',
+    likelyCause: 'External wall seepage or internal plumbing moisture.',
+    urgency: 'medium',
+    explanation:
+      'Paint alone rarely solves dampness. Identify whether rain, plumbing, or ground moisture is the source, then treat the source before re-painting.',
+    sources: ['Residential damp diagnosis guidelines'],
+    referenceImages: [],
+    recommendedSteps: [
+      'Photograph the patch after rain and on dry days',
+      'Check external plaster and drainage',
+      'Avoid sealing from inside only',
+      'Consider a damp survey for recurring patches',
+    ],
+    createdAt: new Date().toISOString(),
+  },
+  wall_cracks: {
+    id: 'diag_cracks',
+    category: 'wall_cracks',
+    title: 'Wall crack assessment',
+    summary: 'Most hairline plaster cracks are non-structural; wider or growing cracks need professional review.',
+    likelyCause: 'Plaster shrinkage or settlement stress near openings.',
+    urgency: 'medium',
+    explanation:
+      'Hairline cracks in plaster are common. Cracks that widen, form steps in masonry, or appear near beams deserve an expert look.',
+    sources: ['Structural crack triage for homeowners'],
+    referenceImages: [],
+    recommendedSteps: [
+      'Measure and mark crack ends with date',
+      'Monitor for growth over 2–4 weeks',
+      'Do not ignore diagonal cracks near openings',
+      'Book inspection if crack is widening',
+    ],
+    createdAt: new Date().toISOString(),
+  },
+  bathroom_problems: {
+    id: 'diag_bath',
+    category: 'bathroom_problems',
+    title: 'Bathroom waterproofing concern',
+    summary: 'Persistent wet floors or downstairs seepage often point to failed bathroom waterproofing.',
+    likelyCause: 'Compromised bathroom waterproofing membrane or tile grout failure.',
+    urgency: 'high',
+    explanation:
+      'Bathroom leaks can damage the ceiling below and encourage mould. Surface tile fixes without redoing waterproofing often fail again.',
+    sources: ['Bathroom waterproofing best practices'],
+    referenceImages: [],
+    recommendedSteps: [
+      'Check for hollow tiles',
+      'Inspect the ceiling of the floor below',
+      'Avoid temporary silicone-only fixes for large areas',
+      'Plan waterproofing redo if leak is recurring',
+    ],
+    createdAt: new Date().toISOString(),
+  },
+  electrical_problems: {
+    id: 'diag_elec',
+    category: 'electrical_problems',
+    title: 'Electrical safety concern',
+    summary: 'Tripping, heat, or burning smell can indicate overload or faulty wiring — prioritise safety.',
+    likelyCause: 'Circuit overload, loose connection, or insulation issue.',
+    urgency: 'critical',
+    explanation:
+      'Electrical issues can be dangerous. If you smell burning or see sparking, switch off the relevant MCB if safe and call a licensed electrician.',
+    sources: ['Home electrical safety guidance'],
+    referenceImages: [],
+    recommendedSteps: [
+      'Do not ignore burning smell',
+      'Switch off affected circuit if safe',
+      'Unplug recently added high-load appliances',
+      'Book a licensed electrical inspection',
+    ],
+    safetyPrecautions: ['Never touch wet switches', 'Avoid DIY on live wiring'],
+    createdAt: new Date().toISOString(),
+  },
+  other: {
+    id: 'diag_other',
+    category: 'other',
+    title: 'Initial property diagnosis',
+    summary: 'Mr. Checker has reviewed your description and media for likely causes and next steps.',
+    likelyCause: 'Needs more context — follow-up questions will refine this.',
+    urgency: 'medium',
+    explanation:
+      'Property issues often have more than one possible cause. Clear photos and answers help narrow the diagnosis before you spend on repairs.',
+    sources: ['UrChecker diagnostic playbook'],
+    referenceImages: [],
+    recommendedSteps: [
+      'Review the suggested causes',
+      'Answer follow-up questions',
+      'Watch the solution video',
+      'Book an expert if unsure',
+    ],
+    createdAt: new Date().toISOString(),
+  },
+};
+
+export const mockFollowUpQuestions: Record<string, string[]> = {
+  ceiling_leaks: [
+    'Is there a bathroom or terrace directly above this spot?',
+    'Do stains grow darker after rain?',
+    'Any recent plumbing work upstairs?',
+  ],
+  dampness: [
+    'Is the damp patch on an outer wall?',
+    'Do you see white salt deposits (efflorescence)?',
+  ],
+  wall_cracks: [
+    'Can you fit a coin edge into the crack?',
+    'Is the crack near a door or window frame?',
+  ],
+  bathroom_problems: [
+    'Does the floor below show water marks?',
+    'Are tiles hollow when tapped?',
+  ],
+  electrical_problems: [
+    'Which MCB trips — lighting or power?',
+    'Any burning smell near the switchboard?',
+  ],
+  other: ['When did you first notice the issue?', 'Does weather make it worse?'],
+};
+
+export const mockCases: PropertyCase[] = [
+  {
+    id: 'case_1',
+    title: 'Ceiling damp patch in living room',
+    category: 'ceiling_leaks',
+    status: 'diagnosed',
+    urgency: 'high',
+    description: 'Brown water mark near the fan, slightly soft plaster.',
+    media: [],
+    answers: [],
+    result: mockDiagnosisResults.ceiling_leaks,
+    timeline: [
+      {
+        id: 't1',
+        title: 'Case created',
+        timestamp: new Date(Date.now() - 86400000 * 2).toISOString(),
+        type: 'created',
+      },
+      {
+        id: 't2',
+        title: 'AI diagnosis completed',
+        description: 'Likely seepage from above',
+        timestamp: new Date(Date.now() - 86400000).toISOString(),
+        type: 'diagnosis',
+      },
+    ],
+    createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+    updatedAt: new Date(Date.now() - 86400000).toISOString(),
+  },
+  {
+    id: 'case_2',
+    title: 'Bathroom floor seepage',
+    category: 'bathroom_problems',
+    status: 'expert_booked',
+    urgency: 'high',
+    description: 'Wet floor and marks on ceiling below.',
+    media: [],
+    answers: [],
+    timeline: [
+      {
+        id: 't1',
+        title: 'Case created',
+        timestamp: new Date(Date.now() - 86400000 * 5).toISOString(),
+        type: 'created',
+      },
+      {
+        id: 't2',
+        title: 'Expert booked',
+        description: 'Rajesh Kumar — inspection scheduled',
+        timestamp: new Date(Date.now() - 86400000).toISOString(),
+        type: 'booking',
+      },
+    ],
+    createdAt: new Date(Date.now() - 86400000 * 5).toISOString(),
+    updatedAt: new Date(Date.now() - 86400000).toISOString(),
+  },
+  {
+    id: 'case_3',
+    title: 'Hairline crack near bedroom window',
+    category: 'wall_cracks',
+    status: 'completed',
+    urgency: 'low',
+    description: 'Thin plaster crack, no growth observed.',
+    media: [],
+    answers: [],
+    result: mockDiagnosisResults.wall_cracks,
+    timeline: [
+      {
+        id: 't1',
+        title: 'Case created',
+        timestamp: new Date(Date.now() - 86400000 * 20).toISOString(),
+        type: 'created',
+      },
+      {
+        id: 't2',
+        title: 'Marked as resolved',
+        timestamp: new Date(Date.now() - 86400000 * 10).toISOString(),
+        type: 'note',
+      },
+    ],
+    createdAt: new Date(Date.now() - 86400000 * 20).toISOString(),
+    updatedAt: new Date(Date.now() - 86400000 * 10).toISOString(),
+  },
+];
