@@ -101,19 +101,19 @@ export type ServiceRequest = {
 };
 
 export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
-  draft: 'DRAFT',
-  pending_otp: 'PENDING OTP',
-  received: 'RECEIVED',
-  email_sent: 'EMAIL SENT',
-  quote_preparation: 'QUOTE PREP',
-  quote_sent: 'QUOTE SENT',
-  quote_accepted: 'QUOTE ACCEPTED',
-  visit_scheduled: 'VISIT SCHEDULED',
-  visit_completed: 'VISIT DONE',
-  report_processing: 'REPORT PROCESSING',
-  report_ready: 'REPORT READY',
-  completed: 'COMPLETED',
-  cancelled: 'CANCELLED',
+  draft: 'Draft',
+  pending_otp: 'Pending OTP',
+  received: 'Received',
+  email_sent: 'Email sent',
+  quote_preparation: 'Quote prep',
+  quote_sent: 'Quote sent',
+  quote_accepted: 'Quote accepted',
+  visit_scheduled: 'Visit scheduled',
+  visit_completed: 'Visit done',
+  report_processing: 'Report processing',
+  report_ready: 'Report ready',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
 };
 
 export const ACTIVE_REQUEST_STATUSES: RequestStatus[] = [

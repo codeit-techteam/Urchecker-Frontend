@@ -48,7 +48,6 @@ const styles = StyleSheet.create({
   text: {
     fontFamily: fontFamilies.bold,
     fontSize: 12,
-    textTransform: 'uppercase',
   },
   textPrimary: { color: colors.white },
   textOutline: { color: colors.brand.electric },

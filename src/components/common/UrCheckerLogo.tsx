@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { colors, fontFamilies, spacing } from '@/theme';
 
 type Props = {
@@ -17,7 +17,7 @@ export function UrCheckerLogo({ size = 'md', light = true, style }: Props) {
   return (
     <View style={[styles.row, style]}>
       <View style={[styles.iconBox, { width: box, height: box, borderRadius: box * 0.28 }]}>
-        <Check color={colors.brand.electric} size={icon} strokeWidth={3} />
+        <AppIcon name="check" color={colors.brand.electric} size={icon} strokeWidth={3} />
       </View>
       <Text
         style={[
@@ -28,7 +28,7 @@ export function UrCheckerLogo({ size = 'md', light = true, style }: Props) {
           },
         ]}
       >
-        URCHECKER
+        UrChecker
       </Text>
     </View>
   );

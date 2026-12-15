@@ -6,7 +6,7 @@ import { colors, fontFamilies, radius, spacing } from '@/theme';
 export function ChatTypingIndicator() {
   return (
     <View style={styles.row}>
-      <MrCheckerCharacter expression="thinking" size={36} />
+      <MrCheckerCharacter expression="thinking" size={36} avatar />
       <View style={styles.bubble}>
         <ActivityIndicator color={colors.brand.electric} />
         <Text style={styles.text}>Mr. Checker is typing…</Text>

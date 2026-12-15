@@ -1,26 +1,17 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import {
-  Award,
-  ClipboardList,
-  Clock,
-  FileText,
-  HardHat,
-  Home,
-  Layers,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { AppIcon, type AppIconName } from '@/components/icons';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import type { Course } from '@/types';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
-const ICONS: Record<Course['icon'], LucideIcon> = {
-  soil: Layers,
-  report: FileText,
-  approvals: ClipboardList,
-  contractor: HardHat,
-  safety: HardHat,
-  home: Home,
+const ICONS: Record<Course['icon'], AppIconName> = {
+  soil: 'soil',
+  report: 'pdf',
+  approvals: 'clipboard',
+  contractor: 'hardHat',
+  safety: 'hardHat',
+  home: 'homeType',
 };
 
 type Props = {
@@ -31,19 +22,19 @@ type Props = {
 };
 
 export function CourseCard({ course, percent, done, onPress }: Props) {
-  const Icon = ICONS[course.icon];
   const actionLabel = done ? 'Done' : percent > 0 ? `${percent}%` : 'Start';
+  const fill = done ? 100 : Math.max(0, Math.min(100, percent));
 
   return (
     <WhiteCard style={styles.card} bordered onPress={onPress}>
       <View style={styles.top}>
         <View style={styles.icon}>
-          <Icon size={20} color={colors.brand.electric} />
+          <AppIcon name={ICONS[course.icon]} size={20} color={colors.brand.electric} />
         </View>
         <View style={styles.body}>
           <Text style={styles.title}>{course.title}</Text>
           <View style={styles.metaRow}>
-            <Clock size={14} color={colors.text.secondary} />
+            <AppIcon name="clock" size={14} color={colors.text.secondary} />
             <Text style={styles.meta}>{course.duration}</Text>
             <View style={styles.level}>
               <Text style={styles.levelText}>{course.level}</Text>
@@ -60,18 +51,16 @@ export function CourseCard({ course, percent, done, onPress }: Props) {
         </View>
         {done ? (
           <View style={styles.doneCol}>
-            <Award size={18} color={colors.brand.electric} />
+            <AppIcon name="certificate" size={18} color={colors.brand.electric} />
             <Text style={styles.doneText}>Done</Text>
           </View>
         ) : (
           <Text style={percent > 0 ? styles.percent : styles.start}>{actionLabel}</Text>
         )}
       </View>
-      {(percent > 0 || done) && (
-        <View style={styles.bar}>
-          <View style={[styles.barFill, { width: `${done ? 100 : percent}%` }]} />
-        </View>
-      )}
+      <View style={styles.bar}>
+        <View style={[styles.barFill, { width: `${fill}%` }]} />
+      </View>
     </WhiteCard>
   );
 }
@@ -91,13 +80,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  body: { flex: 1 },
+  body: { flex: 1, minWidth: 0 },
   title: {
     fontFamily: fontFamilies.bold,
     fontSize: 14,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
     marginBottom: spacing.xs,
+    textTransform: 'uppercase',
   },
   metaRow: {
     flexDirection: 'row',

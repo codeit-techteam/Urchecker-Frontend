@@ -15,6 +15,7 @@ import {
 } from '@expo-google-fonts/poppins';
 import * as SplashScreen from 'expo-splash-screen';
 import { colors } from '@/theme';
+import { SessionBootstrap } from '@/components/auth/SessionBootstrap';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -40,6 +41,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <StatusBar style="light" />
+      <SessionBootstrap />
       <Stack
         screenOptions={{
           headerShown: false,

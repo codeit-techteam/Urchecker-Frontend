@@ -11,7 +11,12 @@ type Props = {
 export function ChatHeader({ disclaimer, onBack }: Props) {
   return (
     <View style={styles.wrap}>
-      <BlueStackHeader title="Ask Mr. Checker" badge="AI GUIDE" onBack={onBack} />
+      <BlueStackHeader
+        title="Ask Mr. Checker"
+        badge="AI guide"
+        onBack={onBack}
+        fallbackHref="/(tabs)/ask"
+      />
       <Text style={styles.disclaimer}>{disclaimer}</Text>
     </View>
   );

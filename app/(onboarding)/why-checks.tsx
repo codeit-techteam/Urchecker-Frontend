@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Pause, Play } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
@@ -17,7 +17,6 @@ import { MrCheckerMessage } from '@/components/mr-checker/MrCheckerMessage';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
-import { useAuthStore } from '@/store';
 
 const INTRO_DURATION_LABEL = '0:30';
 /** No hosted intro video asset yet — keep playback honest. */
@@ -115,14 +114,13 @@ function HouseCrackArt({ width, height }: { width: number; height: number }) {
 }
 
 const ISSUES = [
-  { shout: 'CRACK!', label: 'WALL CRACK', Icon: CrackIcon },
-  { shout: 'DRIP!', label: 'DAMP PATCH', Icon: DropIcon },
-  { shout: 'SINK!', label: 'TILTING WALL', Icon: TiltIcon },
+  { shout: 'Crack!', label: 'Wall crack', Icon: CrackIcon },
+  { shout: 'Drip!', label: 'Damp patch', Icon: DropIcon },
+  { shout: 'Sink!', label: 'Tilting wall', Icon: TiltIcon },
 ] as const;
 
 export default function WhyChecksScreen() {
   const router = useRouter();
-  const completeOnboarding = useAuthStore((s) => s.completeOnboarding);
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const navigating = useRef(false);
   const [playing, setPlaying] = useState(false);
@@ -143,9 +141,8 @@ export default function WhyChecksScreen() {
   const skipIntro = useCallback(() => {
     if (navigating.current) return;
     navigating.current = true;
-    completeOnboarding();
-    router.replace('/(tabs)/home');
-  }, [completeOnboarding, router]);
+    router.push('/(onboarding)/building-stage');
+  }, [router]);
 
   const onPlayPress = useCallback(() => {
     if (!INTRO_VIDEO_URI) {
@@ -180,17 +177,17 @@ export default function WhyChecksScreen() {
 
         <View style={styles.headline}>
           <Text style={[styles.headingLine, { fontSize: headingSize, lineHeight: headingSize + 6 }]}>
-            MOST BUILDINGS ARE
+            Most buildings are
           </Text>
           <View style={styles.headlineRow}>
-            <YellowHighlight text="NEVER" fontSize={headingSize} />
+            <YellowHighlight text="Never" fontSize={headingSize} />
             <Text style={[styles.headingLine, { fontSize: headingSize, lineHeight: headingSize + 6 }]}>
               {' '}
-              PROPERLY
+              properly
             </Text>
           </View>
           <Text style={[styles.headingLine, { fontSize: headingSize, lineHeight: headingSize + 6 }]}>
-            CHECKED.
+            checked.
           </Text>
         </View>
 
@@ -217,14 +214,14 @@ export default function WhyChecksScreen() {
             accessibilityLabel={playing ? 'Pause intro video' : 'Play intro video'}
             style={[styles.videoInner, { height: videoHeight }]}
           >
-            <Text style={styles.epLabel}>EP 00 · INTRO</Text>
+            <Text style={styles.epLabel}>EP 00 · Intro</Text>
             <View style={styles.thumbWrap} pointerEvents="none">
               <HouseCrackArt width={contentWidth} height={videoHeight} />
             </View>
 
             {showPlaceholder && playing ? (
               <View style={styles.placeholderOverlay}>
-                <Text style={styles.placeholderTitle}>INTRO VIDEO</Text>
+                <Text style={styles.placeholderTitle}>Intro video</Text>
                 <Text style={styles.placeholderBody}>{placeholderNote}</Text>
               </View>
             ) : null}
@@ -232,9 +229,9 @@ export default function WhyChecksScreen() {
             <View style={styles.playOverlay} pointerEvents="none">
               <View style={styles.playCircle}>
                 {playing ? (
-                  <Pause color={colors.white} size={22} fill={colors.white} />
+                  <AppIcon name="pause" color={colors.white} size={22} filled />
                 ) : (
-                  <Play color={colors.white} size={22} fill={colors.white} />
+                  <AppIcon name="play" color={colors.white} size={22} filled />
                 )}
               </View>
             </View>
@@ -246,7 +243,7 @@ export default function WhyChecksScreen() {
         </WhiteCard>
 
         <MrCheckerMessage
-          message="PROBLEMS HIDE UNTIL IT'S TOO LATE. LET ME SHOW YOU WHERE TO LOOK."
+          message="Problems hide until it's too late. Let me show you where to look."
           expression="explaining"
           characterSize={characterSize}
           style={styles.mrRow}
@@ -254,7 +251,7 @@ export default function WhyChecksScreen() {
       </ScrollView>
 
       <View style={styles.bottomActions}>
-        <PrimaryButton title="START THE JOURNEY →" onPress={startJourney} />
+        <PrimaryButton title="Start the journey →" onPress={startJourney} />
         <Pressable
           onPress={skipIntro}
           accessibilityRole="button"
@@ -297,7 +294,6 @@ const styles = StyleSheet.create({
   headingLine: {
     fontFamily: fontFamilies.bold,
     color: colors.white,
-    textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
   issueRow: {
@@ -327,7 +323,6 @@ const styles = StyleSheet.create({
     fontSize: 9,
     textAlign: 'center',
     color: colors.brand.navy,
-    textTransform: 'uppercase',
   },
   videoCard: {
     overflow: 'hidden',
@@ -349,7 +344,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 11,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
     backgroundColor: 'rgba(238,241,255,0.92)',
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,

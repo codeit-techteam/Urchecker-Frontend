@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Play } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 type Props = {
@@ -31,7 +31,7 @@ export function ChatVideoCard({ title, durationLabel, lessonId }: Props) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.play}>
-        <Play size={14} color={colors.brand.electric} fill={colors.brand.electric} />
+        <AppIcon name="play" size={14} color={colors.brand.electric} filled />
       </View>
       <Text style={styles.text}>
         {title} · {durationLabel}
@@ -64,7 +64,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 12,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
   },
   pressed: { opacity: 0.88 },
 });

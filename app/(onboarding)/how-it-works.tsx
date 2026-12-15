@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Play, ShieldCheck, FileText } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { MrCheckerMessage } from '@/components/mr-checker/MrCheckerMessage';
@@ -12,21 +12,21 @@ import { colors, fontFamilies, radius, spacing } from '@/theme';
 const STEPS = [
   {
     n: '1',
-    title: 'LEARN THE CHECKS',
+    title: 'Learn the checks',
     body: 'Mr. Checker shows what to check at your stage, in 30-second clips.',
-    Icon: Play,
+    icon: 'play' as const,
   },
   {
     n: '2',
-    title: 'GET THEM DONE',
+    title: 'Get them done',
     body: 'Verified engineers and labs do the check. Quote in 24–48 hours.',
-    Icon: ShieldCheck,
+    icon: 'shieldCheck' as const,
   },
   {
     n: '3',
-    title: 'UNDERSTAND YOUR REPORT',
+    title: 'Understand your report',
     body: 'Results in plain words, with what to do next.',
-    Icon: FileText,
+    icon: 'pdf' as const,
   },
 ] as const;
 
@@ -37,17 +37,17 @@ export default function HowItWorksScreen() {
     <BlueScreen contentStyle={styles.content}>
       <UrCheckerLogo size="sm" />
       <View style={styles.pill}>
-        <Text style={styles.pillText}>HOW URCHECKER WORKS</Text>
+        <Text style={styles.pillText}>How UrChecker works</Text>
       </View>
 
-      <Text style={styles.title}>THREE STEPS TO{'\n'}A SAFE BUILDING.</Text>
+      <Text style={styles.title}>Three steps to a safe building.</Text>
 
       <View style={styles.steps}>
-        {STEPS.map(({ n, title, body, Icon }) => (
+        {STEPS.map(({ n, title, body, icon }) => (
           <WhiteCard key={n} style={styles.stepCard}>
             <View style={styles.stepIcon}>
               <Text style={styles.stepNum}>{n}</Text>
-              <Icon color={colors.white} size={14} />
+              <AppIcon name={icon} color={colors.white} size={14} />
             </View>
             <View style={styles.stepBody}>
               <Text style={styles.stepTitle}>{title}</Text>
@@ -58,14 +58,14 @@ export default function HowItWorksScreen() {
       </View>
 
       <MrCheckerMessage
-        message="I'LL BE WITH YOU AT EVERY STEP."
-        expression="greeting"
+        message="I'll be with you at every step."
+        expression="explaining"
         characterSize={100}
         style={styles.mr}
       />
 
       <PrimaryButton
-        title="NEXT →"
+        title="Next →"
         onPress={() => router.push('/(onboarding)/building-stage')}
         style={styles.cta}
       />
@@ -97,7 +97,6 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 32,
     color: colors.white,
-    textTransform: 'uppercase',
     marginTop: spacing.lg,
     marginBottom: spacing.xl,
   },
@@ -135,7 +134,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 13,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
     marginBottom: 4,
   },
   stepDesc: {

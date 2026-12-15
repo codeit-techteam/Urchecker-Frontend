@@ -12,6 +12,7 @@ export type Lesson = {
   episodeNumber: number;
   title: string;
   description: string;
+  tag?: string;
   duration: string;
   durationSeconds: number;
   videoUrl?: string;

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
 import { MrCheckerCharacter, type MrCheckerExpression } from '@/components/mr-checker/MrCheckerCharacter';
 import { SpeechBubble } from '@/components/speech-bubbles/SpeechBubble';
-import { spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 type Props = {
   text: string;
@@ -14,12 +14,14 @@ type Props = {
 export function MrCheckerSpeechBubble({
   text,
   expression = 'explaining',
-  size = 80,
+  size = 64,
   style,
 }: Props) {
   return (
     <View style={[styles.row, style]}>
-      <MrCheckerCharacter expression={expression} size={size} framed />
+      <View style={styles.avatarRing}>
+        <MrCheckerCharacter expression={expression} size={size} avatar />
+      </View>
       <SpeechBubble text={text} tail="left" style={styles.bubble} />
     </View>
   );
@@ -28,11 +30,24 @@ export function MrCheckerSpeechBubble({
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     gap: spacing.sm,
+    width: '100%',
+  },
+  avatarRing: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    overflow: 'hidden',
   },
   bubble: {
     flex: 1,
-    marginBottom: spacing.md,
+    minWidth: 0,
+    maxWidth: '100%',
   },
 });

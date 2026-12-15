@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import {
+  displayCheckTitle,
   flowLabel,
   formatRequestListDate,
   listStatusBadge,
@@ -17,6 +18,13 @@ type Props = {
 };
 
 const DOT_COUNT = 5;
+
+function requestPlace(request: ServiceRequest): string {
+  const area = request.area.trim();
+  const city = request.city.trim();
+  if (!area || area.toLowerCase() === city.toLowerCase()) return city;
+  return `${area}, ${city}`;
+}
 
 export function RequestCard({ request, onPress, style }: Props) {
   const progress = requestProgress(request);
@@ -34,9 +42,9 @@ export function RequestCard({ request, onPress, style }: Props) {
           </Text>
         </View>
       </View>
-      <Text style={styles.title}>{request.checkTitle}</Text>
+      <Text style={styles.title}>{displayCheckTitle(request.checkTitle)}</Text>
       <Text style={styles.meta}>
-        {request.area}, {request.city} · {formatRequestListDate(request.createdAt)}
+        {requestPlace(request)} · {formatRequestListDate(request.createdAt)}
       </Text>
       <View style={styles.progressRow}>
         <View style={styles.dots}>
@@ -92,7 +100,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 17,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
   },
   meta: {
     fontFamily: fontFamilies.medium,

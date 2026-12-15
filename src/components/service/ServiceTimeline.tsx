@@ -69,6 +69,5 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: colors.brand.navy,
     letterSpacing: 0.2,
-    textTransform: 'uppercase',
   },
 });

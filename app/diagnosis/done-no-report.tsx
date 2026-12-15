@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MessageCircle, Shield } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
@@ -65,24 +65,23 @@ export default function DoneNoReportScreen() {
 
       <View style={styles.hero}>
         <View style={styles.heroCopy}>
-          <SpeechBubble text="NO REPORT? NO WORRIES." tail="right" style={styles.bubble} />
+          <SpeechBubble text="No report? No worries." tail="right" style={styles.bubble} />
           <Text style={styles.hint}>
             Many people never get the lab sheet from their contractor.
           </Text>
         </View>
-        <MrCheckerCharacter expression="thinking" size={120} />
+        <MrCheckerCharacter expression="greeting" size={112} />
       </View>
 
-      <Text style={styles.heading}>DONE THE TEST, BUT NO REPORT?</Text>
+      <Text style={styles.heading}>Done the test, but no report?</Text>
       <Text style={styles.lead}>Here is how we can still help.</Text>
 
       <View style={styles.options}>
         <DiagnosisOptionCard
-          title="GET THE CHECK DONE AGAIN"
+          title="Get the check done again"
           subtitle="Book a verified partner for a fresh test."
           icon={
-            <Shield
-              color={action === 'retest' ? colors.brand.electric : colors.white}
+            <AppIcon name="shield" color={action === 'retest' ? colors.brand.electric : colors.white}
               size={22}
             />
           }
@@ -90,11 +89,10 @@ export default function DoneNoReportScreen() {
           onPress={() => setNoReportAction('retest')}
         />
         <DiagnosisOptionCard
-          title="TALK TO THE TEAM FIRST"
+          title="Talk to the team first"
           subtitle="Ask Mr. Checker's engineers what to do."
           icon={
-            <MessageCircle
-              color={action === 'talk' ? colors.brand.electric : colors.white}
+            <AppIcon name="ask" color={action === 'talk' ? colors.brand.electric : colors.white}
               size={22}
             />
           }
@@ -104,7 +102,7 @@ export default function DoneNoReportScreen() {
       </View>
 
       <PrimaryButton
-        title="CONTINUE →"
+        title="Continue →"
         style={styles.cta}
         disabled={!action}
         onPress={() => void onContinue()}
@@ -139,7 +137,6 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 32,
     color: colors.white,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
   },
   lead: {

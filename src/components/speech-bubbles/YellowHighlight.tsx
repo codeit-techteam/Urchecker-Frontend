@@ -48,7 +48,6 @@ const styles = StyleSheet.create({
   text: {
     fontFamily: fontFamilies.bold,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
 });

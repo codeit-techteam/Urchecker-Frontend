@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronDown, ChevronRight, Mail, Phone, Search, X } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueStackHeader } from '@/components/common/BlueStackHeader';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import { MrCheckerCharacter } from '@/components/mr-checker/MrCheckerCharacter';
@@ -63,10 +63,10 @@ export default function SupportScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <BlueStackHeader title={t.support.title} />
+        <BlueStackHeader title={t.support.title} fallbackHref="/(tabs)/profile" />
 
         <View style={styles.search}>
-          <Search size={18} color={colors.text.secondary} />
+          <AppIcon name="search" size={18} color={colors.text.secondary} />
           <TextInput
             style={styles.searchInput}
             placeholder={t.support.search}
@@ -78,7 +78,7 @@ export default function SupportScreen() {
           />
           {query.length > 0 ? (
             <Pressable onPress={() => setQuery('')} hitSlop={8}>
-              <X size={18} color={colors.text.secondary} />
+              <AppIcon name="close" size={18} color={colors.text.secondary} />
             </Pressable>
           ) : null}
         </View>
@@ -98,9 +98,9 @@ export default function SupportScreen() {
                   >
                     <Text style={styles.faqQ}>{faq.question}</Text>
                     {open ? (
-                      <ChevronDown size={18} color={colors.brand.electric} />
+                      <AppIcon name="chevronDown" size={18} color={colors.brand.electric} />
                     ) : (
-                      <ChevronRight size={18} color={colors.text.secondary} />
+                      <AppIcon name="chevronRight" size={18} color={colors.text.secondary} />
                     )}
                   </Pressable>
                   {open ? <Text style={styles.faqA}>{faq.answer}</Text> : null}
@@ -116,17 +116,17 @@ export default function SupportScreen() {
           <HelpTile
             label={t.support.ask}
             onPress={() => router.push('/(tabs)/ask')}
-            icon={<MrCheckerCharacter expression="greeting" size={36} />}
+            icon={<MrCheckerCharacter expression="greeting" size={40} avatar />}
           />
           <HelpTile
             label={t.support.call}
             onPress={() => void openCall()}
-            icon={<Phone size={22} color={colors.brand.electric} />}
+            icon={<AppIcon name="phone" size={22} color={colors.brand.electric} />}
           />
           <HelpTile
             label={t.support.email}
             onPress={() => void openEmail()}
-            icon={<Mail size={22} color={colors.brand.electric} />}
+            icon={<AppIcon name="mail" size={22} color={colors.brand.electric} />}
           />
         </View>
 
@@ -183,7 +183,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 11,
     color: colors.text.onBlueMuted,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
   },
   card: { marginBottom: spacing['2xl'] },

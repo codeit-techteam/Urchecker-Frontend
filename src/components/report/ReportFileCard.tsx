@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { Check, FileText, X } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import type { UploadedReportDocument } from '@/types/report';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
@@ -13,13 +13,13 @@ type Props = {
 export function ReportFileCard({ document, onRemove, style }: Props) {
   return (
     <View style={[styles.bar, style]}>
-      <FileText color={colors.white} size={20} />
+      <AppIcon name="pdf" color={colors.white} size={20} />
       <Text style={styles.fileName} numberOfLines={1}>
         {document.name}
       </Text>
       <View style={styles.added}>
-        <Check color={colors.white} size={14} strokeWidth={3} />
-        <Text style={styles.addedText}>ADDED</Text>
+        <AppIcon name="check" color={colors.white} size={14} strokeWidth={2.6} />
+        <Text style={styles.addedText}>Added</Text>
       </View>
       {onRemove ? (
         <Pressable
@@ -29,7 +29,7 @@ export function ReportFileCard({ document, onRemove, style }: Props) {
           hitSlop={8}
           style={styles.remove}
         >
-          <X color={colors.white} size={16} strokeWidth={2.5} />
+          <AppIcon name="close" color={colors.white} size={16} strokeWidth={2.4} />
         </Pressable>
       ) : null}
     </View>

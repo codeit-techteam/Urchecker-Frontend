@@ -1,6 +1,7 @@
 import { colors } from './colors';
 import { typography, fontFamilies, fontSizes, fontWeights, lineHeights } from './typography';
 import { spacing, radius, shadows } from './spacing';
+import { iconSizes, iconStroke, resolveIconSize, type IconSizeToken } from './icons';
 
 export const theme = {
   colors,
@@ -11,6 +12,8 @@ export const theme = {
   spacing,
   radius,
   shadows,
+  iconSizes,
+  iconStroke,
 } as const;
 
 export type Theme = typeof theme;
@@ -25,4 +28,9 @@ export {
   spacing,
   radius,
   shadows,
+  iconSizes,
+  iconStroke,
+  resolveIconSize,
 };
+
+export type { IconSizeToken };

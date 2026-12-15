@@ -6,7 +6,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Camera, Mic, Send } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { ChatAttachmentPreview } from '@/components/chat/ChatAttachmentPreview';
 import { mediaService } from '@/services/media/mediaService';
 import type { ChatAttachment } from '@/types';
@@ -93,7 +93,7 @@ export function ChatComposer({
       <ChatAttachmentPreview attachments={attachments} onRemove={onRemoveAttachment} />
       <View style={styles.composer}>
         <Pressable onPress={pickImage} hitSlop={8} accessibilityLabel="Attach photo">
-          <Camera size={22} color={colors.brand.electric} />
+          <AppIcon name="camera" size={22} color={colors.brand.electric} />
         </Pressable>
         <TextInput
           style={styles.input}
@@ -105,7 +105,7 @@ export function ChatComposer({
           editable={!disabled}
         />
         <Pressable onPress={onMic} hitSlop={8} accessibilityLabel="Voice input">
-          <Mic size={22} color={colors.brand.electric} />
+          <AppIcon name="mic" size={22} color={colors.brand.electric} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -114,7 +114,7 @@ export function ChatComposer({
           style={[styles.sendBtn, !canSend && styles.sendBtnDisabled]}
           disabled={!canSend}
         >
-          <Send size={18} color={colors.white} />
+          <AppIcon name="send" size={18} color={colors.white} />
         </Pressable>
       </View>
     </View>

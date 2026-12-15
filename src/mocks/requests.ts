@@ -27,7 +27,7 @@ export const MOCK_REPORT: RequestReportSummary = {
   requiredCapacity: 120,
   unit: 'kN/m²',
   gaugeLevel: 'OK',
-  summaryLabel: 'LOOKS OK!',
+  summaryLabel: 'Looks OK!',
   findings: [
     'The ground can safely carry a 2-storey home.',
     'No soft pockets found down to 3 m.',
@@ -39,7 +39,7 @@ export const MOCK_REPORT: RequestReportSummary = {
   createdAt: '2026-11-20T12:00:00.000Z',
   nextLessonId: 'plot-ep02',
   nextLessonEpisode: 'EP 02',
-  nextLessonTitle: "WHAT'S UNDER YOUR PLOT",
+  nextLessonTitle: "What's under your plot",
 };
 
 /**
@@ -50,7 +50,7 @@ export const MOCK_REQUESTS: ServiceRequest[] = [
   {
     id: 'UCR-2041',
     checkType: 'soil_test',
-    checkTitle: '1. SOIL TEST',
+    checkTitle: '1. Soil test',
     checkEpisode: 1,
     fullName: 'Rohan Verma',
     mobile: '9876543210',
@@ -73,7 +73,7 @@ export const MOCK_REQUESTS: ServiceRequest[] = [
   {
     id: 'UCR-1950',
     checkType: 'design_safe',
-    checkTitle: '3. IS YOUR DESIGN SAFE?',
+    checkTitle: '3. Is your design safe?',
     checkEpisode: 3,
     fullName: 'Rohan Verma',
     mobile: '9876543210',
@@ -96,7 +96,7 @@ export const MOCK_REQUESTS: ServiceRequest[] = [
   {
     id: 'UCR-1987',
     checkType: 'soil_test',
-    checkTitle: '1. SOIL TEST',
+    checkTitle: '1. Soil test',
     checkEpisode: 1,
     fullName: 'Rohan Verma',
     mobile: '9876543210',
@@ -120,7 +120,7 @@ export const MOCK_REQUESTS: ServiceRequest[] = [
   {
     id: 'UCR-1802',
     checkType: 'verify_report',
-    checkTitle: 'SOIL REPORT VERIFY',
+    checkTitle: 'Soil report verify',
     fullName: 'Rohan Verma',
     mobile: '9876543210',
     email: 'rohan@verma.in',
@@ -134,6 +134,11 @@ export const MOCK_REQUESTS: ServiceRequest[] = [
     createdAt: '2026-10-12T14:00:00.000Z',
     updatedAt: '2026-10-20T14:00:00.000Z',
     reportReady: true,
+    report: {
+      ...MOCK_REPORT,
+      reportId: 'URP-1802',
+      requestId: 'UCR-1802',
+    },
     phoneVerified: true,
     flow: 'verify_report',
     isDemo: true,

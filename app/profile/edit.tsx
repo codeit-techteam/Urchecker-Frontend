@@ -9,6 +9,7 @@ import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { useAuthStore } from '@/store';
 import { profileSetupSchema } from '@/utils/validation';
 import { formatPhoneDisplay } from '@/utils/format';
+import { goBackOrReplace } from '@/utils/navigation';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 export default function EditProfileScreen() {
@@ -24,7 +25,7 @@ export default function EditProfileScreen() {
   if (!user) {
     return (
       <BlueScreen>
-        <BlueStackHeader title="Edit profile" />
+        <BlueStackHeader title="Edit profile" fallbackHref="/(tabs)/profile" />
         <WhiteCard>
           <Text style={styles.empty}>Sign in to edit your profile.</Text>
         </WhiteCard>
@@ -53,13 +54,13 @@ export default function EditProfileScreen() {
       return;
     }
     Alert.alert('Saved', 'Your profile was updated.', [
-      { text: 'OK', onPress: () => router.back() },
+      { text: 'OK', onPress: () => goBackOrReplace(router, '/(tabs)/profile') },
     ]);
   };
 
   return (
     <BlueScreen>
-      <BlueStackHeader title="Edit profile" />
+      <BlueStackHeader title="Edit profile" fallbackHref="/(tabs)/profile" />
       <WhiteCard style={styles.card}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{user.avatarInitials ?? 'UC'}</Text>
@@ -111,7 +112,7 @@ export default function EditProfileScreen() {
           loading={isLoading}
           style={styles.save}
         />
-        <SecondaryButton title="Cancel" onPress={() => router.back()} />
+        <SecondaryButton title="Cancel" onPress={() => goBackOrReplace(router, '/(tabs)/profile')} />
       </WhiteCard>
     </BlueScreen>
   );
@@ -138,7 +139,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 12,
     color: colors.text.secondary,
-    textTransform: 'uppercase',
     marginTop: spacing.md,
     marginBottom: spacing.xs,
   },

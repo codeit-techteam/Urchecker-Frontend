@@ -48,7 +48,7 @@ export default function ChangePhoneScreen() {
 
   return (
     <BlueScreen>
-      <BlueStackHeader title="Change mobile" />
+      <BlueStackHeader title="Change mobile" fallbackHref="/(tabs)/profile" />
       <WhiteCard style={styles.card}>
         <Text style={styles.label}>Current number</Text>
         <Text style={styles.current}>
@@ -95,7 +95,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 12,
     color: colors.text.secondary,
-    textTransform: 'uppercase',
   },
   current: {
     fontFamily: fontFamilies.bold,

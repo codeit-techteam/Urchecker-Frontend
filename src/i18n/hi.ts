@@ -95,6 +95,6 @@ export const hi = {
     resendIn: 'कोड फिर भेजें',
     editNumber: 'नंबर बदलें',
     verify: 'सत्यापित करें →',
-    demoNote: 'डेमो सत्यापन — SMS नहीं भेजा जाता। 123456 उपयोग करें।',
+    demoNote: 'विकास मोड सत्यापन — SMS नहीं भेजा जाता। लाइव OTP अभी उपलब्ध नहीं है।',
   },
 } satisfies TranslationTree;

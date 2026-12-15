@@ -8,15 +8,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import {
-  Bell,
-  ChevronRight,
-  CircleHelp,
-  Construction,
-  Home,
-  LogOut,
-  Star,
-} from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { WhiteCard } from '@/components/cards/WhiteCard';
@@ -31,6 +23,7 @@ import {
   useUniversityStore,
 } from '@/store';
 import { useTranslation } from '@/i18n/useTranslation';
+import { confirmAction } from '@/utils/confirm';
 import { indianMobileSchema } from '@/utils/validation';
 import { buildingCardTitle, computeJourneyProgress } from '@/utils/profileJourney';
 import { formatPhoneDisplay } from '@/utils/format';
@@ -48,6 +41,7 @@ function SignInProfile() {
   const { t } = useTranslation();
   const sendOtp = useAuthStore((s) => s.sendOtp);
   const isLoading = useAuthStore((s) => s.isLoading);
+  const authError = useAuthStore((s) => s.error);
   const [phone, setPhone] = useState('');
   const [countryCode, setCountryCode] = useState<(typeof COUNTRY_CODES)[number]>('+91');
   const [touched, setTouched] = useState(false);
@@ -119,6 +113,7 @@ function SignInProfile() {
           />
         </View>
         {inlineError ? <Text style={styles.inlineError}>{inlineError}</Text> : null}
+        {authError ? <Text style={styles.inlineError}>{authError}</Text> : null}
         <PrimaryButton
           title={t.profile.sendCode}
           variant="blue"
@@ -128,20 +123,41 @@ function SignInProfile() {
           style={styles.sendBtn}
         />
         <Text style={styles.smsNote}>{t.profile.smsNote}</Text>
-        <Text style={styles.demoHint}>Demo mode: no SMS is sent. OTP is shown on the next screen.</Text>
+        <Text style={styles.demoHint}>
+          Development mock sign-in only — no SMS is sent. Live authentication is not configured yet.
+        </Text>
       </WhiteCard>
 
       <View style={styles.benefits}>
         {[t.profile.benefit1, t.profile.benefit2, t.profile.benefit3].map((line) => (
           <View key={line} style={styles.benefitRow}>
             <View style={styles.benefitCheck}>
-              <Text style={styles.benefitCheckMark}>✓</Text>
+              <AppIcon name="check" size={14} color={colors.brand.electric} strokeWidth={2.6} />
             </View>
             <Text style={styles.benefitText}>{line}</Text>
           </View>
         ))}
       </View>
       <Text style={styles.guestNote}>{t.profile.guestNote}</Text>
+
+      <WhiteCard style={styles.menuCard}>
+        <MenuRow
+          icon={<AppIcon name="homeType" size={20} color={colors.brand.electric} />}
+          label={t.profile.menuBuildings}
+          onPress={() => router.push('/buildings')}
+        />
+        <MenuRow
+          icon={<AppIcon name="bell" size={20} color={colors.brand.electric} />}
+          label={t.profile.menuSettings}
+          onPress={() => router.push('/settings')}
+        />
+        <MenuRow
+          icon={<AppIcon name="help" size={20} color={colors.brand.electric} />}
+          label={t.profile.menuHelp}
+          onPress={() => router.push('/support')}
+          last
+        />
+      </WhiteCard>
 
       <PartnerBanner />
     </BlueScreen>
@@ -171,14 +187,18 @@ function AuthenticatedProfile() {
   );
 
   const onLogout = () => {
-    Alert.alert(t.profile.logoutTitle, t.profile.logoutBody, [
-      { text: t.common.cancel, style: 'cancel' },
-      {
-        text: t.profile.logoutConfirm,
-        style: 'destructive',
-        onPress: () => void logout(),
-      },
-    ]);
+    void (async () => {
+      const ok = await confirmAction({
+        title: t.profile.logoutTitle,
+        message: t.profile.logoutBody,
+        confirmText: t.profile.logoutConfirm,
+        cancelText: t.common.cancel,
+        destructive: true,
+      });
+      if (!ok) return;
+      await logout();
+      router.replace('/(auth)/login');
+    })();
   };
 
   if (!user) return null;
@@ -193,7 +213,7 @@ function AuthenticatedProfile() {
             <Text style={styles.avatarText}>{user.avatarInitials ?? 'UC'}</Text>
           </View>
           <View style={styles.userInfo}>
-            <Text style={styles.userName}>{user.name.toUpperCase()}</Text>
+            <Text style={styles.userName}>{user.name}</Text>
             <Text style={styles.userPhone}>
               {formatPhoneDisplay(user.phone, user.countryCode)}
             </Text>
@@ -220,9 +240,9 @@ function AuthenticatedProfile() {
           >
             <View style={styles.buildingIcon}>
               {b.buildingStage === 'buying' ? (
-                <Home size={18} color={colors.brand.electric} />
+                <AppIcon name="homeType" size={18} color={colors.brand.electric} />
               ) : (
-                <Construction size={18} color={colors.brand.electric} />
+                <AppIcon name="constructionSite" size={18} color={colors.brand.electric} />
               )}
             </View>
             <Text style={styles.buildingTitle} numberOfLines={2}>
@@ -247,11 +267,12 @@ function AuthenticatedProfile() {
         </Text>
         <View style={styles.stars}>
           {Array.from({ length: journey.total }, (_, i) => (
-            <Star
+            <AppIcon
+              name="star"
               key={i}
               size={16}
               color={i < journey.filled ? colors.brand.electric : colors.border.default}
-              fill={i < journey.filled ? colors.brand.electric : 'transparent'}
+              filled={i < journey.filled}
             />
           ))}
         </View>
@@ -259,25 +280,26 @@ function AuthenticatedProfile() {
 
       <WhiteCard style={styles.menuCard}>
         <MenuRow
-          icon={<Home size={20} color={colors.brand.electric} />}
+          icon={<AppIcon name="homeType" size={20} color={colors.brand.electric} />}
           label={t.profile.menuBuildings}
           onPress={() => router.push('/buildings')}
         />
         <MenuRow
-          icon={<Bell size={20} color={colors.brand.electric} />}
+          icon={<AppIcon name="bell" size={20} color={colors.brand.electric} />}
           label={t.profile.menuSettings}
           onPress={() => router.push('/settings')}
         />
         <MenuRow
-          icon={<CircleHelp size={20} color={colors.brand.electric} />}
+          icon={<AppIcon name="help" size={20} color={colors.brand.electric} />}
           label={t.profile.menuHelp}
           onPress={() => router.push('/support')}
         />
         <MenuRow
-          icon={<LogOut size={20} color={colors.status.error} />}
+          icon={<AppIcon name="logout" size={20} color={colors.status.error} />}
           label={t.profile.menuLogout}
           danger
           last
+          accessibilityLabel={t.profile.menuLogout}
           onPress={onLogout}
         />
       </WhiteCard>
@@ -294,12 +316,12 @@ function PartnerBanner() {
     <Pressable onPress={() => router.push('/partner')}>
       <WhiteCard style={styles.partnerCard}>
         <View style={styles.partnerRow}>
-          <MrCheckerCharacter expression="explaining" size={48} />
+          <MrCheckerCharacter expression="welcoming" size={44} avatar />
           <View style={styles.partnerText}>
             <Text style={styles.partnerSub}>{t.profile.partnerPrompt}</Text>
             <Text style={styles.partnerCta}>{t.profile.partnerCta}</Text>
           </View>
-          <ChevronRight size={20} color={colors.brand.electric} />
+          <AppIcon name="chevronRight" size={20} color={colors.brand.electric} />
         </View>
       </WhiteCard>
     </Pressable>
@@ -312,15 +334,19 @@ function MenuRow({
   onPress,
   danger,
   last,
+  accessibilityLabel,
 }: {
   icon: React.ReactNode;
   label: string;
   onPress: () => void;
   danger?: boolean;
   last?: boolean;
+  accessibilityLabel?: string;
 }) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
       style={[styles.menuRow, last ? styles.menuRowLast : null]}
       onPress={onPress}
     >
@@ -328,7 +354,7 @@ function MenuRow({
         {icon}
         <Text style={[styles.menuLabel, danger && styles.menuDanger]}>{label}</Text>
       </View>
-      {!danger ? <ChevronRight size={18} color={colors.text.secondary} /> : null}
+      {!danger ? <AppIcon name="chevronRight" size={18} color={colors.text.secondary} /> : null}
     </Pressable>
   );
 }
@@ -343,7 +369,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 13,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
     marginBottom: spacing.md,
   },
   phoneRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
@@ -457,7 +482,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 11,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
   },
   sectionHead: {
     flexDirection: 'row',
@@ -469,7 +493,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 13,
     color: colors.white,
-    textTransform: 'uppercase',
   },
   addLink: {
     fontFamily: fontFamilies.bold,
@@ -497,7 +520,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: colors.brand.electric,
     marginTop: 4,
-    textTransform: 'uppercase',
   },
   journey: {
     flexDirection: 'row',
@@ -513,7 +535,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 12,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
   },
   stars: { flexDirection: 'row', gap: 4 },
   menuCard: { marginBottom: spacing.lg, paddingVertical: spacing.xs },
@@ -546,6 +567,5 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 13,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
   },
 });

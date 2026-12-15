@@ -191,6 +191,6 @@ export const en: TranslationTree = {
     resendIn: 'Resend code in',
     editNumber: 'Edit number',
     verify: 'Verify →',
-    demoNote: 'Demo verification only — no SMS is sent. Use 123456.',
+    demoNote: 'Development mock verification only — no SMS is sent. Live OTP is not configured yet.',
   },
 };

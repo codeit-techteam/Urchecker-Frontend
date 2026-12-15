@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Trash2 } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueStackHeader } from '@/components/common/BlueStackHeader';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import { useAuthStore, useSettingsStore } from '@/store';
@@ -24,6 +24,7 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const deleteAccount = useAuthStore((s) => s.deleteAccount);
+  const resetOnboarding = useAuthStore((s) => s.resetOnboarding);
   const isLoading = useAuthStore((s) => s.isLoading);
   const language = useSettingsStore((s) => s.language);
   const notifications = useSettingsStore((s) => s.notifications);
@@ -78,7 +79,7 @@ export default function SettingsScreen() {
                           {
                             text: 'OK',
                             onPress: () => {
-                              if (result.ok) router.replace('/(tabs)/profile');
+                              if (result.ok) router.replace('/(auth)/login');
                             },
                           },
                         ],
@@ -97,7 +98,7 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <BlueStackHeader title={t.settings.title} />
+        <BlueStackHeader title={t.settings.title} fallbackHref="/(tabs)/profile" />
 
         <Text style={styles.groupLabel}>{t.settings.language}</Text>
         <WhiteCard style={styles.card}>
@@ -181,17 +182,32 @@ export default function SettingsScreen() {
               <Pressable onPress={() => router.push('/(auth)/change-phone')}>
                 <Text style={styles.change}>{t.settings.change}</Text>
               </Pressable>
-            ) : null}
+            ) : (
+              <Pressable onPress={() => router.push('/(auth)/login')}>
+                <Text style={styles.change}>Sign in</Text>
+              </Pressable>
+            )}
           </View>
           <Pressable
             style={styles.deleteRow}
             disabled={isLoading || !user}
             onPress={onDelete}
           >
-            <Trash2 size={18} color={colors.status.error} />
+            <AppIcon name="trash" size={18} color={colors.status.error} />
             <Text style={styles.deleteText}>{t.settings.deleteAccount}</Text>
           </Pressable>
         </WhiteCard>
+
+        <Pressable
+          onPress={() => {
+            resetOnboarding();
+            router.replace('/(onboarding)/splash');
+          }}
+          accessibilityRole="button"
+          style={styles.resetOnboarding}
+        >
+          <Text style={styles.resetOnboardingText}>Replay onboarding</Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -233,7 +249,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 11,
     color: colors.text.onBlueMuted,
-    textTransform: 'uppercase',
     letterSpacing: 0.6,
     marginBottom: spacing.sm,
     marginTop: spacing.md,
@@ -300,7 +315,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 12,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
   },
   deleteRow: {
     flexDirection: 'row',
@@ -312,5 +326,17 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 14,
     color: colors.status.error,
+  },
+  resetOnboarding: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.lg,
+  },
+  resetOnboardingText: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 13,
+    color: colors.white,
+    textDecorationLine: 'underline',
   },
 });

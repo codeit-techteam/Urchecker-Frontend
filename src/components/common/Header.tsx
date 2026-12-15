@@ -1,9 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import { useRouter, type Href } from 'expo-router';
+import { AppIcon } from '@/components/icons';
 import { AppText } from './Text';
 import { colors, spacing } from '@/theme';
+import { goBackOrReplace } from '@/utils/navigation';
 
 type Props = {
   title: string;
@@ -11,9 +12,17 @@ type Props = {
   showBack?: boolean;
   right?: React.ReactNode;
   onBack?: () => void;
+  fallbackHref?: Href;
 };
 
-export function Header({ title, subtitle, showBack = true, right, onBack }: Props) {
+export function Header({
+  title,
+  subtitle,
+  showBack = true,
+  right,
+  onBack,
+  fallbackHref = '/(tabs)/home',
+}: Props) {
   const router = useRouter();
 
   return (
@@ -22,11 +31,11 @@ export function Header({ title, subtitle, showBack = true, right, onBack }: Prop
         {showBack ? (
           <Pressable
             accessibilityRole="button"
-            onPress={onBack || (() => router.back())}
+            onPress={onBack || (() => goBackOrReplace(router, fallbackHref))}
             style={styles.back}
             hitSlop={12}
           >
-            <ChevronLeft size={24} color={colors.text.primary} />
+            <AppIcon name="chevronLeft" size={24} color={colors.text.primary} />
           </Pressable>
         ) : null}
         <View style={styles.titles}>

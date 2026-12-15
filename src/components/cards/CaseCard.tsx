@@ -52,7 +52,6 @@ const styles = StyleSheet.create({
   },
   meta: {
     marginTop: spacing.sm,
-    textTransform: 'capitalize',
   },
   desc: {
     marginTop: spacing.sm,

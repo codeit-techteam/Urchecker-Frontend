@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { AppIcon } from '@/components/icons';
 import { AppText } from '@/components/common/Text';
 import { TextField } from '@/components/forms/TextField';
 import { Button } from '@/components/buttons/Button';
@@ -81,13 +82,17 @@ export function QuestionRenderer({ question, value, onChange, onImagePick }: Pro
               }}
               style={[styles.option, active && styles.optionActive]}
             >
-              <AppText
-                variant="body"
-                style={{ color: active ? colors.primary[700] : colors.text.primary }}
-              >
-                {active ? '✓ ' : ''}
-                {opt.label}
-              </AppText>
+              <View style={styles.optionRow}>
+                {active ? (
+                  <AppIcon name="check" size={16} color={colors.primary[700]} strokeWidth={2.6} />
+                ) : null}
+                <AppText
+                  variant="body"
+                  style={{ color: active ? colors.primary[700] : colors.text.primary }}
+                >
+                  {opt.label}
+                </AppText>
+              </View>
             </Pressable>
           );
         })}
@@ -167,6 +172,11 @@ const styles = StyleSheet.create({
   chipActive: {
     backgroundColor: colors.primary[500],
     borderColor: colors.primary[500],
+  },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   option: {
     padding: spacing.lg,

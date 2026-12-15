@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, ImageIcon } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { IconButton } from '@/components/common/IconButton';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
@@ -18,6 +18,7 @@ import { SecondaryButton } from '@/components/buttons/SecondaryButton';
 import { PictureModeCard } from '@/components/lessons/PictureModeCard';
 import { SlideIndicator } from '@/components/lessons/SlideIndicator';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
+import { goBackOrReplace } from '@/utils/navigation';
 import { getLessonById } from '@/data/lessons';
 import { SOIL_TEST_SLIDES, type SoilIllustrationKey } from '@/data/soil-test-slides';
 import { useLessonStore } from '@/store';
@@ -62,7 +63,7 @@ export default function LessonPictureModeScreen() {
     return (
       <BlueScreen scroll={false} contentStyle={styles.centered}>
         <Text style={styles.errorText}>Pictures not available for this lesson.</Text>
-        <PrimaryButton title="BACK" onPress={() => router.back()} />
+        <PrimaryButton title="Back" onPress={() => goBackOrReplace(router, id ? `/lessons/${id}` : '/(tabs)/home')} />
       </BlueScreen>
     );
   }
@@ -98,21 +99,21 @@ export default function LessonPictureModeScreen() {
   return (
     <BlueScreen scroll={false} contentStyle={styles.screen}>
       <View style={styles.header}>
-        <IconButton onPress={() => router.back()} accessibilityLabel="Go back" size={40}>
-          <ChevronLeft color={colors.white} size={22} strokeWidth={2.4} />
+        <IconButton onPress={() => goBackOrReplace(router, id ? `/lessons/${id}` : '/(tabs)/home')} accessibilityLabel="Go back" size={40}>
+          <AppIcon name="chevronLeft" color={colors.white} size={22} strokeWidth={2.4} />
         </IconButton>
         <Text style={styles.headerTitle} numberOfLines={1}>
-          {lesson.title} · PICTURES
+          {lesson.title} · Pictures
         </Text>
         <View style={styles.pageBadge}>
           <Text style={styles.pageBadgeText}>
-            {index + 1} OF {slides.length}
+            {index + 1} of {slides.length}
           </Text>
         </View>
       </View>
 
       <View style={styles.hintBar}>
-        <ImageIcon color={colors.white} size={16} />
+        <AppIcon name="image" color={colors.white} size={16} />
         <Text style={styles.hintText}>Picture mode · no sound</Text>
         <Text style={styles.hintSwipe}>Swipe to read</Text>
       </View>
@@ -135,7 +136,7 @@ export default function LessonPictureModeScreen() {
         renderItem={({ item }) => (
           <View style={{ width: PAGE_WIDTH }}>
             <PictureModeCard
-              message={item.body.toUpperCase()}
+              message={item.body}
               illustrationKey={item.illustrationKey}
             />
           </View>
@@ -147,13 +148,13 @@ export default function LessonPictureModeScreen() {
 
       <View style={styles.navRow}>
         <SecondaryButton
-          title="PREVIOUS"
+          title="Previous"
           onPress={() => goTo(index - 1)}
           disabled={index === 0}
-          leftIcon={<ChevronLeft color={colors.white} size={18} />}
+          leftIcon={<AppIcon name="chevronLeft" color={colors.white} size={18} />}
           style={styles.prevBtn}
         />
-        <PrimaryButton title="NEXT →" onPress={onNext} style={styles.nextBtn} />
+        <PrimaryButton title="Next →" onPress={onNext} style={styles.nextBtn} />
       </View>
 
       <Pressable
@@ -192,7 +193,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 12,
     color: colors.white,
-    textTransform: 'uppercase',
     textAlign: 'center',
   },
   pageBadge: {
@@ -235,7 +235,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 14,
     color: colors.white,
-    textTransform: 'uppercase',
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
   },

@@ -1,6 +1,13 @@
-import React, { useRef } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, fontFamilies, radius, spacing, typography } from '@/theme';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { colors, fontFamilies, radius, spacing } from '@/theme';
 import { APP_CONFIG } from '@/constants/config';
 
 type Props = {
@@ -8,8 +15,7 @@ type Props = {
   onChange: (value: string) => void;
   length?: number;
   error?: boolean;
-  /** When true, boxes are display-only (use with NumericKeypad). */
-  readOnly?: boolean;
+  autoFocus?: boolean;
 };
 
 type InputRef = {
@@ -21,85 +27,85 @@ export function OtpInput({
   onChange,
   length = APP_CONFIG.otpLength,
   error,
-  readOnly = false,
+  autoFocus = true,
 }: Props) {
-  const refs = useRef<Array<InputRef | null>>([]);
+  const inputRef = useRef<InputRef | null>(null);
+  const [focused, setFocused] = useState(false);
   const digits = value.padEnd(length, ' ').slice(0, length).split('');
   const activeIndex = Math.min(value.length, length - 1);
 
-  const focusAt = (index: number) => {
-    refs.current[index]?.focus();
+  useEffect(() => {
+    if (!autoFocus) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), 250);
+    return () => clearTimeout(timer);
+  }, [autoFocus]);
+
+  const handleChange = (text: string) => {
+    onChange(text.replace(/\D/g, '').slice(0, length));
   };
 
-  const handleChange = (text: string, index: number) => {
-    const cleaned = text.replace(/\D/g, '');
-    if (!cleaned) {
-      const next = value.split('');
-      next[index] = '';
-      onChange(next.join('').replace(/\s/g, ''));
-      return;
-    }
-
-    const chars = cleaned.split('');
-    const next = value.split('');
-    chars.forEach((char, i) => {
-      if (index + i < length) next[index + i] = char;
-    });
-    const joined = next.join('').slice(0, length);
-    onChange(joined);
-    focusAt(Math.min(index + chars.length, length - 1));
+  const focusInput = () => {
+    inputRef.current?.focus();
   };
-
-  const handleKeyPress = (key: string, index: number) => {
-    if (key === 'Backspace' && !value[index] && index > 0) {
-      focusAt(index - 1);
-    }
-  };
-
-  if (readOnly) {
-    return (
-      <View style={styles.row}>
-        {digits.map((digit, index) => (
-          <View
-            key={index}
-            style={[
-              styles.boxDisplay,
-              error && styles.error,
-              index === activeIndex && value.length < length && styles.boxActive,
-            ]}
-          >
-            <Text style={styles.digit}>{digit.trim()}</Text>
-            {index === activeIndex && value.length < length && !digit.trim() ? (
-              <View style={styles.caret} />
-            ) : null}
-          </View>
-        ))}
-      </View>
-    );
-  }
 
   return (
-    <View style={styles.row}>
-      {digits.map((digit, index) => (
-        <TextInput
-          key={index}
-          ref={(el) => {
-            refs.current[index] = el as InputRef | null;
-          }}
-          value={digit.trim()}
-          onChangeText={(t) => handleChange(t, index)}
-          onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
-          keyboardType="number-pad"
-          maxLength={length}
-          style={[styles.box, error && styles.error]}
-          selectTextOnFocus
-        />
-      ))}
-    </View>
+    <Pressable
+      onPress={focusInput}
+      accessibilityRole="none"
+      style={styles.wrap}
+    >
+      <View style={styles.row} pointerEvents="none">
+        {digits.map((digit, index) => {
+          const isActive =
+            focused && index === activeIndex && value.length < length;
+          return (
+            <View
+              key={index}
+              style={[
+                styles.box,
+                error && styles.error,
+                isActive && styles.boxActive,
+              ]}
+            >
+              <Text style={styles.digit}>{digit.trim()}</Text>
+              {isActive && !digit.trim() ? <View style={styles.caret} /> : null}
+            </View>
+          );
+        })}
+      </View>
+
+      <TextInput
+        ref={(el) => {
+          inputRef.current = el as InputRef | null;
+        }}
+        value={value}
+        onChangeText={handleChange}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        keyboardType="number-pad"
+        inputMode="numeric"
+        maxLength={length}
+        autoFocus={autoFocus}
+        autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
+        textContentType="oneTimeCode"
+        importantForAutofill="yes"
+        caretHidden
+        showSoftInputOnFocus
+        autoCorrect={false}
+        autoCapitalize="none"
+        spellCheck={false}
+        contextMenuHidden={false}
+        accessibilityLabel="One-time password"
+        style={styles.hiddenInput}
+      />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  wrap: {
+    position: 'relative',
+  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -112,22 +118,15 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.border.default,
     backgroundColor: colors.white,
-    textAlign: 'center',
-    ...typography.h3,
-    color: colors.text.primary,
-  },
-  boxDisplay: {
-    flex: 1,
-    height: 56,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: colors.border.default,
-    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
   boxActive: {
     borderColor: colors.brand.electric,
+    shadowColor: colors.brand.navy,
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
   },
   digit: {
     fontFamily: fontFamilies.bold,
@@ -143,5 +142,12 @@ const styles = StyleSheet.create({
   },
   error: {
     borderColor: colors.status.error,
+  },
+  hiddenInput: {
+    ...StyleSheet.absoluteFill,
+    opacity: 0.02,
+    color: 'transparent',
+    backgroundColor: 'transparent',
+    fontSize: 1,
   },
 });

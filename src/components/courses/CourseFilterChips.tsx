@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 12,
     color: colors.white,
+    textTransform: 'uppercase',
   },
   textActive: {
     color: colors.brand.electric,

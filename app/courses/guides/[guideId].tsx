@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Download, Share2 } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueStackHeader } from '@/components/common/BlueStackHeader';
 import { MrCheckerCharacter } from '@/components/mr-checker/MrCheckerCharacter';
 import { YellowHighlight } from '@/components/speech-bubbles/YellowHighlight';
@@ -102,7 +102,11 @@ export default function PdfGuideScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.inner}>
-        <BlueStackHeader title="Free guide" badge={`PDF · ${guide.pages} pages`} />
+        <BlueStackHeader
+          title="Free guide"
+          badge={`PDF · ${guide.pages} pages`}
+          fallbackHref="/(tabs)/university"
+        />
 
         <Text style={styles.title}>{guide.title}</Text>
         <Text style={styles.sub}>
@@ -114,39 +118,45 @@ export default function PdfGuideScreen() {
           </Text>
         ) : null}
 
-        <FlatList
-          ref={listRef}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          data={guide.pageContents}
-          keyExtractor={(_, i) => `p-${i}`}
-          getItemLayout={(_, index) => ({
-            length: width,
-            offset: width * index,
-            index,
-          })}
-          onMomentumScrollEnd={(e) => {
-            const next = Math.round(e.nativeEvent.contentOffset.x / width);
-            setPage(next);
-          }}
-          renderItem={({ item, index }) => (
-            <View style={[styles.pageCard, { width }]}>
-              <View style={styles.pageTop}>
-                <Text style={styles.pageBadge}>UrChecker University</Text>
-                <MrCheckerCharacter expression="greeting" size={36} framed />
+        <View style={styles.stackWrap}>
+          <View style={[styles.stackSheet, styles.stackBack]} />
+          <View style={[styles.stackSheet, styles.stackMid]} />
+          <FlatList
+            ref={listRef}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            data={guide.pageContents}
+            keyExtractor={(_, i) => `p-${i}`}
+            getItemLayout={(_, index) => ({
+              length: width,
+              offset: width * index,
+              index,
+            })}
+            onMomentumScrollEnd={(e) => {
+              const next = Math.round(e.nativeEvent.contentOffset.x / width);
+              setPage(next);
+            }}
+            renderItem={({ item, index }) => (
+              <View style={[styles.pageCard, { width }]}>
+                <View style={styles.pageTop}>
+                  <Text style={styles.pageBadge}>UrChecker University</Text>
+                  <MrCheckerCharacter expression="explaining" size={40} avatar />
+                </View>
+                <Text style={styles.pageHead}>
+                  {guide.pageTitles[index] ?? `Page ${index + 1}`}
+                </Text>
+                <Text style={styles.pageBody}>{item}</Text>
+                {index === 0 ? (
+                  <YellowHighlight text="FREE!" style={styles.freeSticker} />
+                ) : null}
+                <Text style={styles.pageNum}>
+                  {index + 1} / {guide.pages}
+                </Text>
               </View>
-              <Text style={styles.pageHead}>{guide.pageTitles[index] ?? `Page ${index + 1}`}</Text>
-              <Text style={styles.pageBody}>{item}</Text>
-              {index === 0 ? (
-                <YellowHighlight text="Free!" style={styles.freeSticker} />
-              ) : null}
-              <Text style={styles.pageNum}>
-                {index + 1} / {guide.pages}
-              </Text>
-            </View>
-          )}
-        />
+            )}
+          />
+        </View>
 
         <View style={styles.dotsRow}>
           {guide.pageContents.map((_, i) => (
@@ -187,11 +197,11 @@ export default function PdfGuideScreen() {
 
         <View style={styles.actions}>
           <Pressable style={styles.shareBtn} onPress={() => void onShare()}>
-            <Share2 size={18} color={colors.white} />
+            <AppIcon name="share" size={18} color={colors.white} />
             <Text style={styles.shareText}>Share</Text>
           </Pressable>
           <Pressable style={styles.downloadBtn} onPress={() => void onDownload()}>
-            <Download size={18} color={colors.brand.electric} />
+            <AppIcon name="download" size={18} color={colors.brand.electric} />
             <Text style={styles.downloadText}>
               {alreadyDownloaded ? 'Open PDF' : 'Download PDF'}
             </Text>
@@ -209,8 +219,8 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 20,
     color: colors.white,
-    textTransform: 'uppercase',
     marginBottom: spacing.xs,
+    textTransform: 'uppercase',
   },
   sub: {
     fontFamily: fontFamilies.regular,
@@ -224,12 +234,35 @@ const styles = StyleSheet.create({
     color: colors.brand.yellow,
     marginBottom: spacing.md,
   },
+  stackWrap: {
+    marginBottom: spacing.md,
+    position: 'relative',
+  },
+  stackSheet: {
+    position: 'absolute',
+    left: 10,
+    right: 10,
+    height: 280,
+    borderRadius: radius.lg,
+    backgroundColor: colors.brand.light,
+    borderWidth: 1.5,
+    borderColor: colors.brand.navy,
+  },
+  stackBack: {
+    top: 14,
+    opacity: 0.55,
+    transform: [{ scale: 0.94 }],
+  },
+  stackMid: {
+    top: 8,
+    opacity: 0.8,
+    transform: [{ scale: 0.97 }],
+  },
   pageCard: {
     backgroundColor: colors.white,
     borderRadius: radius.lg,
     padding: spacing.lg,
     minHeight: 280,
-    marginBottom: spacing.md,
     borderWidth: 2,
     borderColor: colors.brand.navy,
     marginRight: 0,
@@ -244,6 +277,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: colors.brand.electric,
     textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   pageHead: {
     fontFamily: fontFamilies.bold,
@@ -352,6 +386,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.white,
     textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   downloadBtn: {
     flex: 1.3,
@@ -370,5 +405,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.brand.electric,
     textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
 });

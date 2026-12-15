@@ -121,7 +121,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 15,
     letterSpacing: 0.5,
-    textTransform: 'uppercase',
   },
   text_white: { color: colors.brand.electric },
   text_blue: { color: colors.white },

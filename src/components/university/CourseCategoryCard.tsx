@@ -1,15 +1,14 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Construction, Home, Layers, ShieldCheck, type LucideIcon } from 'lucide-react-native';
-import { WhiteCard } from '@/components/cards/WhiteCard';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppIcon, type AppIconName } from '@/components/icons';
 import type { CourseCategory } from '@/types';
-import { colors, fontFamilies, radius, spacing } from '@/theme';
+import { colors, fontFamilies, radius, shadows, spacing } from '@/theme';
 
-const ICONS: Record<CourseCategory['icon'], LucideIcon> = {
-  plot: Layers,
-  construction: Construction,
-  home: Home,
-  verified: ShieldCheck,
+const ICONS: Record<CourseCategory['icon'], AppIconName> = {
+  plot: 'plot',
+  construction: 'construction',
+  home: 'homeType',
+  verified: 'shieldCheck',
 };
 
 type Props = {
@@ -18,26 +17,47 @@ type Props = {
 };
 
 export function CourseCategoryCard({ category, onPress }: Props) {
-  const Icon = ICONS[category.icon];
   return (
-    <WhiteCard style={styles.card} bordered onPress={onPress}>
-      <View style={styles.iconBox}>
-        <Icon size={22} color={colors.brand.electric} />
-      </View>
-      <Text style={styles.title}>{category.title}</Text>
-      <Text style={styles.count}>
-        {category.courseCount} course{category.courseCount === 1 ? '' : 's'}
-      </Text>
-    </WhiteCard>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${category.title}, ${category.courseCount} course${category.courseCount === 1 ? '' : 's'}`}
+      style={styles.pressable}
+    >
+      {({ pressed }) => (
+        <View style={[styles.card, shadows.sm, pressed && styles.pressed]}>
+          <View style={styles.iconBox}>
+            <AppIcon name={ICONS[category.icon]} size={22} color={colors.brand.electric} />
+          </View>
+          <Text style={styles.title} numberOfLines={2}>
+            {category.title}
+          </Text>
+          <Text style={styles.count}>
+            {category.courseCount} course{category.courseCount === 1 ? '' : 's'}
+          </Text>
+        </View>
+      )}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    width: 140,
+  pressable: {
     marginRight: spacing.sm,
-    borderBottomWidth: 3,
+  },
+  card: {
+    width: 118,
+    minHeight: 128,
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    borderWidth: 1.5,
     borderColor: colors.brand.navy,
+    paddingHorizontal: 12,
+    paddingVertical: spacing.md,
+    justifyContent: 'space-between',
+  },
+  pressed: {
+    opacity: 0.92,
   },
   iconBox: {
     width: 40,
@@ -51,10 +71,11 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: fontFamilies.bold,
     fontSize: 13,
+    lineHeight: 17,
     color: colors.brand.navy,
   },
   count: {
-    fontFamily: fontFamilies.regular,
+    fontFamily: fontFamilies.medium,
     fontSize: 12,
     color: colors.text.secondary,
     marginTop: 4,

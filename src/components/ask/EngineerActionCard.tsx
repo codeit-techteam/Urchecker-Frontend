@@ -9,25 +9,34 @@ type Props = {
 };
 
 export function EngineerActionCard({ label, icon, onPress }: Props) {
+  // NativeWind drops Pressable `style` when it is a function — keep visuals on View.
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      style={styles.pressable}
     >
-      <View style={styles.iconCircle}>{icon}</View>
-      <Text style={styles.label} numberOfLines={2}>
-        {label}
-      </Text>
+      {({ pressed }) => (
+        <View style={[styles.card, pressed && styles.pressed]}>
+          <View style={styles.iconWell}>{icon}</View>
+          <Text style={styles.label} numberOfLines={2}>
+            {label}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  pressable: {
+    flex: 1,
+    minWidth: 0,
+  },
   card: {
     flex: 1,
-    minHeight: 108,
+    minHeight: 116,
     backgroundColor: colors.white,
     borderRadius: 20,
     borderWidth: 1,
@@ -40,10 +49,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     ...shadows.sm,
   },
-  iconCircle: {
+  iconWell: {
     width: 48,
     height: 48,
-    borderRadius: radius.full,
+    borderRadius: radius.md,
     backgroundColor: colors.brand.light,
     alignItems: 'center',
     justifyContent: 'center',

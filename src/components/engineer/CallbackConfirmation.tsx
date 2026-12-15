@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { CheckCircle2 } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { SecondaryButton } from '@/components/buttons/SecondaryButton';
@@ -21,7 +21,7 @@ export function CallbackConfirmation({ booking, onBackToAsk, onViewCallback }: P
   return (
     <View style={styles.wrap}>
       <View style={styles.iconWrap}>
-        <CheckCircle2 size={56} color={colors.status.success} strokeWidth={2.2} />
+        <AppIcon name="checkCircle" size={48} state="success" strokeWidth={2.2} />
       </View>
       <Text style={styles.title}>Callback booked</Text>
       <Text style={styles.message}>
@@ -35,7 +35,7 @@ export function CallbackConfirmation({ booking, onBackToAsk, onViewCallback }: P
         <Row label="Question" value={booking.question} />
         <Row label="When" value={booking.slot} />
         <Row label="Contact" value={formatPhoneDisplay(phone)} />
-        <Row label="Status" value="BOOKED" last />
+        <Row label="Status" value="Booked" last />
       </WhiteCard>
 
       <PrimaryButton title="Back to Ask" onPress={onBackToAsk} style={styles.btn} />
@@ -69,7 +69,6 @@ const styles = StyleSheet.create({
     fontSize: 22,
     color: colors.white,
     textAlign: 'center',
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
   },
   message: {
@@ -90,7 +89,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 11,
     color: colors.text.secondary,
-    textTransform: 'uppercase',
     marginBottom: 2,
   },
   rowValue: {

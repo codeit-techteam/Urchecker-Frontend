@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 type Props = {
@@ -16,23 +16,31 @@ export function SuggestedQuestionChip({
   style,
 }: Props) {
   const onBlue = variant === 'onBlue';
+  // NativeWind drops Pressable `style` when it is a function — keep visuals on View.
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.chip,
-        onBlue ? styles.chipOnBlue : styles.chipOnWhite,
-        pressed && styles.pressed,
-        style,
-      ]}
     >
-      <Text
-        style={[styles.text, onBlue ? styles.textOnBlue : styles.textOnWhite]}
-        numberOfLines={2}
-      >
-        {label}
-      </Text>
+      {({ pressed }) => (
+        <View
+          style={[
+            styles.chip,
+            onBlue ? styles.chipOnBlue : styles.chipOnWhite,
+            pressed && styles.pressed,
+            pressed && !onBlue && styles.pressedOnWhite,
+            style,
+          ]}
+        >
+          <Text
+            style={[styles.text, onBlue ? styles.textOnBlue : styles.textOnWhite]}
+            numberOfLines={2}
+          >
+            {label}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -44,13 +52,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
     maxWidth: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chipOnWhite: {
     borderColor: colors.brand.electric,
     backgroundColor: colors.white,
   },
   chipOnBlue: {
-    borderColor: 'rgba(255,255,255,0.75)',
+    borderColor: colors.white,
     backgroundColor: 'transparent',
   },
   text: {
@@ -60,5 +70,6 @@ const styles = StyleSheet.create({
   },
   textOnWhite: { color: colors.brand.electric },
   textOnBlue: { color: colors.white },
-  pressed: { opacity: 0.85 },
+  pressed: { opacity: 0.88 },
+  pressedOnWhite: { backgroundColor: colors.brand.light },
 });

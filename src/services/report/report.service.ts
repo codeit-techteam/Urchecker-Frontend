@@ -17,9 +17,9 @@ export const reportService = {
   /** Illustrative Screen 12 copy — not the customer's real engineering result. */
   getSampleExplanation(): ReportSampleExplanation {
     return {
-      technicalLabel: 'YOUR REPORT SAYS',
+      technicalLabel: 'Your report says',
       technicalValue: 'Safe bearing capacity: 150 kN/m²',
-      plainLabel: 'IN SIMPLE WORDS',
+      plainLabel: 'In simple words',
       plainValue: 'Every square metre of your soil can safely carry about 15 tonnes.',
       isIllustrative: true,
     };

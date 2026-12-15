@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
@@ -7,6 +7,7 @@ import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { MrCheckerMessage } from '@/components/mr-checker/MrCheckerMessage';
 import { WhatHappensCard } from '@/components/service/WhatHappensCard';
 import { lessonIdParams, useLessonIdParam } from '@/hooks/useLessonIdParam';
+import { checkFromLesson } from '@/utils/checkFromLesson';
 import { useReportStore } from '@/store';
 import { colors, fontFamilies, spacing } from '@/theme';
 
@@ -19,6 +20,7 @@ const WHAT_HAPPENS = [
 export default function DiagnosisNotYetScreen() {
   const router = useRouter();
   const lessonId = useLessonIdParam();
+  const check = checkFromLesson(lessonId);
   const setRequestJourney = useReportStore((s) => s.setRequestJourney);
   const setLessonContext = useReportStore((s) => s.setLessonContext);
   const setSelectedService = useReportStore((s) => s.setSelectedService);
@@ -28,45 +30,60 @@ export default function DiagnosisNotYetScreen() {
     setSelectedService('NEW_TEST');
     setLessonContext({
       lessonId: lessonId ?? null,
-      selectedCheckType: 'soil_test',
+      selectedCheckType: check.checkType,
     });
-  }, [lessonId, setLessonContext, setRequestJourney, setSelectedService]);
+  }, [check.checkType, lessonId, setLessonContext, setRequestJourney, setSelectedService]);
 
   return (
-    <BlueScreen contentStyle={styles.content}>
-      <UrCheckerLogo style={styles.logo} />
+    <BlueScreen scroll={false} contentStyle={styles.content}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <UrCheckerLogo style={styles.logo} />
 
-      <Text style={styles.eyebrow}>SOIL TEST · NO PROBLEM</Text>
-      <Text style={styles.heading}>I&apos;LL GET IT DONE FOR YOU.</Text>
+        <Text style={styles.eyebrow}>{check.lessonTitle} · No problem</Text>
+        <Text style={styles.heading}>I&apos;ll get it done for you.</Text>
 
-      <MrCheckerMessage
-        message="MY VERIFIED LAB PARTNERS WILL TEST YOUR SOIL, AND I'LL EXPLAIN THE REPORT IN PLAIN WORDS."
-        expression="welcoming"
-        characterSize={108}
-        framed
-        style={styles.message}
-      />
+        <MrCheckerMessage
+          message={`My verified partners will complete ${check.lessonTitle.toLowerCase()}, and I'll explain the report in plain words.`}
+          expression="welcoming"
+          characterSize={108}
+          framed
+          style={styles.message}
+        />
 
-      <WhatHappensCard steps={WHAT_HAPPENS} style={styles.card} />
+        <WhatHappensCard steps={WHAT_HAPPENS} />
+      </ScrollView>
 
-      <PrimaryButton
-        title="GET MY SOIL TEST DONE →"
-        style={styles.cta}
-        onPress={() =>
-          router.push({
-            pathname: '/diagnosis/how-we-do-it',
-            params: lessonIdParams(lessonId),
-          })
-        }
-      />
-      <Text style={styles.availability}>Live in Delhi NCR · More cities soon</Text>
+      <View style={styles.footer}>
+        <PrimaryButton
+          title={`Get my ${check.lessonTitle.toLowerCase()} done →`}
+          style={styles.cta}
+          onPress={() =>
+            router.push({
+              pathname: '/diagnosis/how-we-do-it',
+              params: lessonIdParams(lessonId),
+            })
+          }
+        />
+        <Text style={styles.availability}>Live in Delhi NCR · More cities soon</Text>
+      </View>
     </BlueScreen>
   );
 }
 
 const styles = StyleSheet.create({
   content: {
+    flex: 1,
     paddingTop: spacing.md,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: spacing.lg,
   },
   logo: {
     marginBottom: spacing.xl,
@@ -76,7 +93,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.white,
     letterSpacing: 0.5,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
   },
   heading: {
@@ -84,14 +100,13 @@ const styles = StyleSheet.create({
     fontSize: 28,
     lineHeight: 34,
     color: colors.white,
-    textTransform: 'uppercase',
     marginBottom: spacing.xl,
   },
   message: {
     marginBottom: spacing.xl,
   },
-  card: {
-    marginBottom: spacing['2xl'],
+  footer: {
+    paddingTop: spacing.md,
   },
   cta: {
     marginBottom: spacing.md,
@@ -101,6 +116,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.white,
     textAlign: 'center',
-    marginBottom: spacing.lg,
+    marginBottom: spacing.sm,
   },
 });

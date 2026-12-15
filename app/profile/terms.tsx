@@ -8,7 +8,7 @@ import { colors, fontFamilies, spacing } from '@/theme';
 export default function TermsScreen() {
   return (
     <BlueScreen>
-      <BlueStackHeader title="Terms of Use" />
+      <BlueStackHeader title="Terms of Use" fallbackHref="/(tabs)/profile" />
       <WhiteCard style={styles.card}>
         <Text style={styles.body}>
           UrChecker provides learning content and connects you with verified engineers and labs for

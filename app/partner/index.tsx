@@ -10,12 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { z } from 'zod';
-import {
-  BadgeCheck,
-  Camera,
-  MapPin,
-  Users,
-} from 'lucide-react-native';
+import { AppIcon, type AppIconName } from '@/components/icons';
 import { BlueStackHeader } from '@/components/common/BlueStackHeader';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { WhiteCard } from '@/components/cards/WhiteCard';
@@ -44,12 +39,12 @@ const partnerSchema = z.object({
   yearsExperience: z.number().int().min(0).max(50),
 });
 
-const BENEFITS = [
-  { icon: MapPin, text: 'Regular work in your area' },
-  { icon: Users, text: 'We bring the customers' },
-  { icon: Camera, text: 'Simple app: visit, click, upload' },
-  { icon: BadgeCheck, text: 'Verified UrChecker badge' },
-] as const;
+const BENEFITS: { icon: AppIconName; text: string }[] = [
+  { icon: 'mapPin', text: 'Regular work in your area' },
+  { icon: 'users', text: 'We bring the customers' },
+  { icon: 'camera', text: 'Simple app: visit, click, upload' },
+  { icon: 'partner', text: 'Verified UrChecker badge' },
+];
 
 const EXPERIENCE = [0, 3, 5, 8, 12, 15];
 
@@ -120,17 +115,17 @@ export default function PartnerScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <BlueStackHeader title={t.partner.title} />
+        <BlueStackHeader title={t.partner.title} fallbackHref="/(tabs)/profile" />
 
         <View style={styles.hero}>
-          <MrCheckerCharacter expression="greeting" size={88} framed />
+          <MrCheckerCharacter expression="welcoming" size={88} framed />
           <SpeechBubble text={t.partner.speech} tail="left" style={styles.bubble} />
         </View>
 
         <View style={styles.benefits}>
-          {BENEFITS.map(({ icon: Icon, text }) => (
+          {BENEFITS.map(({ icon, text }) => (
             <WhiteCard key={text} style={styles.benefit}>
-              <Icon size={20} color={colors.brand.electric} />
+              <AppIcon name={icon} size={20} color={colors.brand.electric} />
               <Text style={styles.benefitText}>{text}</Text>
             </WhiteCard>
           ))}

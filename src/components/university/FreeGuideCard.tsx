@@ -1,9 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Download, FileText } from 'lucide-react-native';
-import { WhiteCard } from '@/components/cards/WhiteCard';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppIcon } from '@/components/icons';
 import type { PdfGuide } from '@/types';
-import { colors, fontFamilies, radius, spacing } from '@/theme';
+import { colors, fontFamilies, radius, shadows, spacing } from '@/theme';
 
 type Props = {
   guide: PdfGuide;
@@ -12,42 +11,70 @@ type Props = {
 
 export function FreeGuideCard({ guide, onPress }: Props) {
   return (
-    <WhiteCard style={styles.card} bordered onPress={onPress}>
-      <View style={styles.row}>
-        <FileText size={22} color={colors.brand.electric} />
-        <View style={styles.text}>
-          <Text style={styles.title}>{guide.title}</Text>
-          <Text style={styles.meta}>
-            PDF · {guide.pages} pages · {guide.fileSizeLabel}
-          </Text>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Open ${guide.title}`}
+      style={styles.pressable}
+    >
+      {({ pressed }) => (
+        <View style={[styles.card, shadows.sm, pressed && styles.pressed]}>
+          <View style={styles.iconBox}>
+            <AppIcon name="pdf" size={20} color={colors.brand.electric} />
+          </View>
+          <View style={styles.text}>
+            <Text style={styles.title} numberOfLines={1}>
+              {guide.title}
+            </Text>
+            <Text style={styles.meta}>
+              PDF · {guide.pages} pages · {guide.fileSizeLabel}
+            </Text>
+          </View>
+          <View style={styles.download}>
+            <AppIcon name="download" size={16} color={colors.brand.electric} />
+          </View>
         </View>
-        <View style={styles.download}>
-          <Download size={18} color={colors.brand.electric} />
-        </View>
-      </View>
-    </WhiteCard>
+      )}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  pressable: {
+    alignSelf: 'stretch',
     marginBottom: spacing.sm,
-    borderBottomWidth: 3,
-    borderColor: colors.brand.navy,
   },
-  row: {
+  card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
+    backgroundColor: colors.white,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: colors.brand.navy,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    minHeight: 72,
   },
-  text: { flex: 1 },
+  pressed: {
+    opacity: 0.92,
+  },
+  iconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: colors.brand.light,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  text: { flex: 1, minWidth: 0 },
   title: {
     fontFamily: fontFamilies.bold,
-    fontSize: 13,
+    fontSize: 14,
     color: colors.brand.navy,
   },
   meta: {
-    fontFamily: fontFamilies.regular,
+    fontFamily: fontFamilies.medium,
     fontSize: 12,
     color: colors.text.secondary,
     marginTop: 2,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { FileText, Video, X } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { AppText } from '@/components/common/Text';
 import { colors, radius, spacing } from '@/theme';
 import type { MediaAttachment } from '@/types';
@@ -22,9 +22,9 @@ export function MediaPreview({ items, onRemove }: Props) {
           ) : (
             <View style={styles.placeholder}>
               {item.type === 'video' ? (
-                <Video size={22} color={colors.primary[500]} />
+                <AppIcon name="video" size={22} color={colors.primary[500]} />
               ) : (
-                <FileText size={22} color={colors.primary[500]} />
+                <AppIcon name="pdf" size={22} color={colors.primary[500]} />
               )}
               <AppText variant="caption" numberOfLines={1}>
                 {item.name || item.type}
@@ -36,7 +36,7 @@ export function MediaPreview({ items, onRemove }: Props) {
             onPress={() => onRemove(item.id)}
             hitSlop={8}
           >
-            <X size={14} color={colors.white} />
+            <AppIcon name="close" size={14} color={colors.white} />
           </Pressable>
         </View>
       ))}

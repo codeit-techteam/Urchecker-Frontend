@@ -18,7 +18,7 @@ export function PictureModeCard({ message, illustrationKey, style }: Props) {
       <SoilIllustration kind={illustrationKey} />
       <View style={styles.body}>
         <SpeechBubble text={message} tail="right" style={styles.bubble} />
-        <MrCheckerCharacter expression="greeting" size={92} style={styles.character} />
+        <MrCheckerCharacter expression="explaining" size={88} style={styles.character} />
       </View>
     </View>
   );

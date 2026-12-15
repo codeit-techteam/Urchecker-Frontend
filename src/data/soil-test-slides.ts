@@ -10,23 +10,23 @@ export type SoilTestSlide = PictureSlide & {
 export const SOIL_TEST_SLIDES: SoilTestSlide[] = [
   {
     id: 'soil-load',
-    title: 'LOAD',
-    shortLabel: '1 · LOAD',
-    body: 'YOUR BUILDING PUSHES DOWN ON THE SOIL, EVERY SINGLE DAY.',
+    title: 'Load',
+    shortLabel: '1 · Load',
+    body: 'Your building pushes down on the soil, every single day.',
     illustrationKey: 'load',
   },
   {
     id: 'soil-strength',
-    title: 'SOIL STRENGTH',
-    shortLabel: '2 · SOIL STRENGTH',
-    body: 'THE SOIL MUST BE STRONG ENOUGH TO SUPPORT YOUR BUILDING.',
+    title: 'Soil strength',
+    shortLabel: '2 · Soil strength',
+    body: 'The soil must be strong enough to support your building.',
     illustrationKey: 'soil-strength',
   },
   {
     id: 'soil-foundation',
-    title: 'SAFE FOUNDATION',
-    shortLabel: '3 · SAFE FOUNDATION',
-    body: 'A SOIL TEST HELPS ENGINEERS DECIDE THE RIGHT FOUNDATION.',
+    title: 'Safe foundation',
+    shortLabel: '3 · Safe foundation',
+    body: 'A soil test helps engineers decide the right foundation.',
     illustrationKey: 'safe-foundation',
   },
 ];

@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { getSafeStorage } from '@/utils/safeStorage';
-import { MOCK_REQUESTS } from '@/mocks/requests';
 import { otpService } from '@/services/otp/otp.service';
 import { quoteService } from '@/services/quote/quote.service';
 import { requestService, type CreateRequestInput } from '@/services/request/request.service';
@@ -35,7 +34,7 @@ type RequestState = {
 export const useRequestStore = create<RequestState>()(
   persist(
     (set, get) => ({
-      requests: MOCK_REQUESTS,
+      requests: [],
       draft: null,
       pendingOtpMobile: null,
       otpRequestId: null,
@@ -172,7 +171,7 @@ export const useRequestStore = create<RequestState>()(
         set((s) => ({
           requests: s.requests.map((r) =>
             r.id === id
-              ? { ...r, quote, status: 'quote_sent', updatedAt: new Date().toISOString() }
+              ? { ...r, quote, updatedAt: new Date().toISOString() }
               : r,
           ),
         }));
@@ -187,6 +186,18 @@ export const useRequestStore = create<RequestState>()(
     {
       name: 'urchecker-requests',
       storage: createJSONStorage(() => getSafeStorage()),
+      version: 4,
+      migrate: (persisted) => {
+        const state = (persisted ?? {}) as {
+          requests?: ServiceRequest[];
+          draft?: unknown;
+          pendingOtpMobile?: string | null;
+        };
+        return {
+          ...state,
+          requests: Array.isArray(state.requests) ? state.requests : [],
+        };
+      },
       partialize: (s) => ({
         requests: s.requests,
         draft: s.draft,

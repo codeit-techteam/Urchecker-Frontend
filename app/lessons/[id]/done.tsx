@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Home, Layers, ShieldCheck } from 'lucide-react-native';
+import { type AppIconName } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { MrCheckerCharacter } from '@/components/mr-checker/MrCheckerCharacter';
@@ -11,9 +11,9 @@ import { LessonProgress } from '@/components/lessons/LessonProgress';
 import { LearningSummaryCard } from '@/components/lessons/LearningSummaryCard';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 import { getLessonById, getLessonsForStage } from '@/data/lessons';
-import { useLessonStore } from '@/store';
+import { useBuildingStore, useLessonStore } from '@/store';
 
-const TAKEAWAY_ICONS = [Home, Layers, ShieldCheck] as const;
+const TAKEAWAY_ICONS: AppIconName[] = ['homeType', 'layers', 'shieldCheck'];
 
 export default function LessonDoneScreen() {
   const router = useRouter();
@@ -24,6 +24,7 @@ export default function LessonDoneScreen() {
   const setActiveLesson = useLessonStore((s) => s.setActiveLesson);
   const completedCount = useLessonStore((s) => s.completedCount);
   const progressByLesson = useLessonStore((s) => s.progressByLesson);
+  const markCheckComplete = useBuildingStore((s) => s.markCheckComplete);
 
   const stageLessons = useMemo(
     () => (lesson ? getLessonsForStage(lesson.stage) : []),
@@ -48,7 +49,7 @@ export default function LessonDoneScreen() {
   if (!lesson) {
     return (
       <BlueScreen contentStyle={styles.centered}>
-        <PrimaryButton title="HOME" onPress={() => router.replace('/(tabs)/home')} />
+        <PrimaryButton title="Home" onPress={() => router.replace('/(tabs)/home')} />
       </BlueScreen>
     );
   }
@@ -76,6 +77,7 @@ export default function LessonDoneScreen() {
 
   const onYes = () => {
     setSelectedAnswer(lesson.id, 'yes');
+    markCheckComplete(lesson.id);
     if (nextLesson) setActiveLesson(nextLesson.id);
     router.push({
       pathname: '/diagnosis/have-report',
@@ -94,22 +96,22 @@ export default function LessonDoneScreen() {
         style={styles.progress}
       />
 
-      <Text style={styles.sectionLabel}>WHAT YOU LEARNED</Text>
+      <Text style={styles.sectionLabel}>What you learned</Text>
       <View style={styles.takeaways}>
         {lesson.takeaways.slice(0, 3).map((text, i) => {
-          const Icon = TAKEAWAY_ICONS[i] ?? Home;
-          return <LearningSummaryCard key={text} icon={Icon} text={text} />;
+          const icon = TAKEAWAY_ICONS[i] ?? 'homeType';
+          return <LearningSummaryCard key={text} icon={icon} text={text} />;
         })}
       </View>
 
       <View style={styles.mrCard}>
-        <MrCheckerCharacter expression="thinking" size={96} />
+        <MrCheckerCharacter expression="greeting" size={96} />
         <SpeechBubble text={lesson.checkQuestion} tail="left" style={styles.mrBubble} />
       </View>
 
-      <PrimaryButton title="NO, NOT YET →" onPress={onNo} style={styles.cta} />
+      <PrimaryButton title="No, not yet →" onPress={onNo} style={styles.cta} />
       <PrimaryButton
-        title="YES, IT'S DONE →"
+        title="Yes, it's done →"
         variant="outline"
         onPress={onYes}
         style={styles.cta}

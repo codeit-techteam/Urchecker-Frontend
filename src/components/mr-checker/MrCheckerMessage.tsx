@@ -15,7 +15,7 @@ type Props = {
 
 export function MrCheckerMessage({
   message,
-  expression = 'greeting',
+  expression = 'explaining',
   characterSize = 110,
   layout = 'row',
   framed = false,
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   column: {
     alignItems: 'center',

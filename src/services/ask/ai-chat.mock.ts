@@ -22,12 +22,12 @@ export type MockAiPayload = {
 const ENGINEER_ACTIONS: SuggestedAction[] = [
   {
     id: 'talk_engineer',
-    label: 'TALK TO AN ENGINEER',
+    label: 'Talk to an engineer',
     type: 'talk_to_engineer',
   },
   {
     id: 'get_check',
-    label: 'GET A CHECK DONE',
+    label: 'Get a check done',
     type: 'get_check_done',
   },
 ];
@@ -44,7 +44,7 @@ const SOIL_RESPONSE: MockAiPayload = {
   content:
     'Yes. Even for 2 storeys, the soil decides how deep the footings go. The test takes 2–3 days.',
   videoCard: {
-    title: 'WATCH: SOIL TEST',
+    title: 'Watch: soil test',
     durationLabel: '0:20',
     lessonId: 'plot-ep01',
   },
@@ -62,7 +62,7 @@ const SOIL_CHECK_DETAIL: MockAiPayload = {
   content:
     'A soil test checks how strong and stable the ground is — bearing capacity, moisture and soil type. That tells engineers how deep and wide your foundations should be.',
   videoCard: {
-    title: 'WATCH: SOIL TEST',
+    title: 'Watch: soil test',
     durationLabel: '0:20',
     lessonId: 'plot-ep01',
   },
@@ -75,7 +75,7 @@ const CRACKS_LESSON: MockAiPayload = {
   suggestedActions: [
     {
       id: 'open_cracks_lesson',
-      label: 'OPEN CRACKS LESSON',
+      label: 'Open cracks lesson',
       type: 'open_lesson',
       payload: 'built-ep01',
     },

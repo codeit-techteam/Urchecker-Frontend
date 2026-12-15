@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Check } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import { colors, fontFamilies, spacing } from '@/theme';
 
@@ -52,14 +52,14 @@ export function LessonProgress({
             />
           </Svg>
           <View style={styles.checkCenter}>
-            <Check color={colors.brand.electric} size={22} strokeWidth={3} />
+            <AppIcon name="check" color={colors.brand.electric} size={22} strokeWidth={2.6} />
           </View>
         </View>
 
         <View style={styles.copy}>
-          <Text style={styles.meta}>LEARNING DONE · {lessonTitle}</Text>
+          <Text style={styles.meta}>Learning done · {lessonTitle}</Text>
           <Text style={styles.title}>
-            {completedCount} OF {totalCount} CHECKS LEARNED
+            {completedCount} of {totalCount} checks learned
           </Text>
           <View style={styles.barTrack}>
             {Array.from({ length: totalCount }).map((_, i) => (
@@ -102,14 +102,12 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 10,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
     marginBottom: 4,
   },
   title: {
     fontFamily: fontFamilies.bold,
     fontSize: 14,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
   },
   barTrack: {

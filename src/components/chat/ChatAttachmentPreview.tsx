@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { X } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import type { ChatAttachment } from '@/types';
 import { colors, radius, spacing } from '@/theme';
 
@@ -23,7 +23,7 @@ export function ChatAttachmentPreview({ attachments, onRemove }: Props) {
         <View key={a.id} style={styles.wrap}>
           <Image source={{ uri: a.uri }} style={styles.image} />
           <Pressable style={styles.remove} onPress={() => onRemove(a.id)} hitSlop={8}>
-            <X size={12} color={colors.white} />
+            <AppIcon name="close" size={12} color={colors.white} />
           </Pressable>
         </View>
       ))}

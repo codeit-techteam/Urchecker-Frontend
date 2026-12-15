@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 type Props = {
@@ -11,7 +11,7 @@ type Props = {
 export function TrustBadge({ label, style }: Props) {
   return (
     <View style={[styles.tag, style]}>
-      <Check color={colors.white} size={14} strokeWidth={3} />
+      <AppIcon name="check" color={colors.white} size={14} strokeWidth={2.6} />
       <Text style={styles.text}>{label}</Text>
     </View>
   );

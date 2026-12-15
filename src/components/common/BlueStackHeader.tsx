@@ -1,29 +1,38 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { useRouter } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import { useRouter, type Href } from 'expo-router';
+import { AppIcon } from '@/components/icons';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
+import { goBackOrReplace } from '@/utils/navigation';
 
 type Props = {
   title: string;
   subtitle?: string;
   badge?: string;
   onBack?: () => void;
+  fallbackHref?: Href;
   style?: ViewStyle;
 };
 
-export function BlueStackHeader({ title, subtitle, badge, onBack, style }: Props) {
+export function BlueStackHeader({
+  title,
+  subtitle,
+  badge,
+  onBack,
+  fallbackHref = '/(tabs)/home',
+  style,
+}: Props) {
   const router = useRouter();
 
   return (
     <View style={[styles.row, style]}>
       <Pressable
         accessibilityRole="button"
-        onPress={onBack ?? (() => router.back())}
+        onPress={onBack ?? (() => goBackOrReplace(router, fallbackHref))}
         style={styles.back}
         hitSlop={12}
       >
-        <ChevronLeft size={22} color={colors.white} strokeWidth={2.5} />
+        <AppIcon name="chevronLeft" size={22} color={colors.white} strokeWidth={2.4} />
       </Pressable>
       <View style={styles.center}>
         <Text style={styles.title}>{title}</Text>
@@ -69,8 +78,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
     letterSpacing: 0.8,
     color: colors.white,
-    textTransform: 'uppercase',
     textAlign: 'center',
+    textTransform: 'uppercase',
   },
   subtitle: {
     marginTop: 4,
@@ -84,13 +93,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2,
     borderRadius: radius.pill,
-    maxWidth: 120,
+    maxWidth: 140,
   },
   badgeText: {
     fontFamily: fontFamilies.bold,
     fontSize: 10,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
     letterSpacing: 0.3,
+    textTransform: 'uppercase',
   },
 });

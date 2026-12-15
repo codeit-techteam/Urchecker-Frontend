@@ -1,19 +1,19 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { LucideIcon } from 'lucide-react-native';
+import { AppIcon, type AppIconName } from '@/components/icons';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 type Props = {
-  icon: LucideIcon;
+  icon: AppIconName;
   text: string;
   style?: ViewStyle;
 };
 
-export function LearningSummaryCard({ icon: Icon, text, style }: Props) {
+export function LearningSummaryCard({ icon, text, style }: Props) {
   return (
     <View style={[styles.card, style]}>
       <View style={styles.iconWrap}>
-        <Icon color={colors.brand.electric} size={20} strokeWidth={2.2} />
+        <AppIcon name={icon} color={colors.brand.electric} size={20} />
       </View>
       <Text style={styles.text}>{text}</Text>
     </View>

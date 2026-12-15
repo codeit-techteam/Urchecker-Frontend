@@ -9,9 +9,9 @@ type Props = {
   style?: ViewStyle;
 };
 
-/** White "WHAT HAPPENS" numbered list card for Screen 09. */
+/** White "What happens" numbered list card for Screen 09. */
 export function WhatHappensCard({
-  title = 'WHAT HAPPENS',
+  title = 'What happens',
   steps,
   style,
 }: Props) {
@@ -44,7 +44,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.brand.navy,
     letterSpacing: 0.4,
-    textTransform: 'uppercase',
     marginBottom: spacing.lg,
   },
   list: {

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueStackHeader } from '@/components/common/BlueStackHeader';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { MrCheckerSpeechBubble } from '@/components/university/MrCheckerSpeechBubble';
@@ -114,7 +114,7 @@ export default function QuizScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.inner}>
-          <BlueStackHeader title="Checkpoint" badge="Results" />
+          <BlueStackHeader title="Checkpoint" badge="Results" fallbackHref="/(tabs)/university" />
           <MrCheckerSpeechBubble
             text={
               result.passed
@@ -136,9 +136,9 @@ export default function QuizScreen() {
             </Text>
           </View>
           {result.passed ? (
-            <PrimaryButton title="Continue →" onPress={continueAfterPass} style={styles.cta} />
+            <PrimaryButton title="CONTINUE →" onPress={continueAfterPass} style={styles.cta} />
           ) : (
-            <PrimaryButton title="Retry checkpoint" onPress={retryQuiz} style={styles.cta} />
+            <PrimaryButton title="RETRY CHECKPOINT" onPress={retryQuiz} style={styles.cta} />
           )}
         </View>
       </SafeAreaView>
@@ -154,6 +154,7 @@ export default function QuizScreen() {
         <BlueStackHeader
           title="Checkpoint"
           badge={`Question ${index + 1} of ${total}`}
+          fallbackHref="/(tabs)/university"
         />
 
         <View style={styles.segments}>
@@ -199,7 +200,7 @@ export default function QuizScreen() {
                 </Text>
                 {showAsSelected ? (
                   <View style={styles.checkCircle}>
-                    <Check size={16} color={colors.white} />
+                    <AppIcon name="check" size={16} color={colors.white} />
                   </View>
                 ) : null}
               </Pressable>
@@ -209,10 +210,12 @@ export default function QuizScreen() {
 
         {checked ? (
           <View style={styles.feedback}>
-            <YellowHighlight text="Boom!" />
+            <YellowHighlight text={isCorrect ? 'Boom!' : 'Oops!'} />
             <Text style={styles.feedbackText}>
               {isCorrect
-                ? question.explanation ?? 'Right! Keep going with the course.'
+                ? question.explanation
+                  ? `Right! ${question.explanation}`
+                  : 'Right! Keep going with the course.'
                 : question.explanation ??
                   `The best answer is: ${question.options.find((o) => o.isCorrect)?.text ?? ''}`}
             </Text>
@@ -220,7 +223,7 @@ export default function QuizScreen() {
         ) : null}
 
         <PrimaryButton
-          title={index >= total - 1 ? 'See results →' : 'Next question →'}
+          title={index >= total - 1 ? 'SEE RESULTS →' : 'NEXT QUESTION →'}
           onPress={onNext}
           disabled={!checked}
           style={styles.cta}
@@ -258,8 +261,9 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 11,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   qText: {
     fontFamily: fontFamilies.bold,

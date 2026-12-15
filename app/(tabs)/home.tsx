@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Home, Pencil } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { MrCheckerCharacter } from '@/components/mr-checker/MrCheckerCharacter';
@@ -29,6 +29,7 @@ export default function HomeTabScreen() {
       .sort()
       .join('|'),
   );
+  const checkKey = (activeBuilding?.completedChecks ?? []).slice().sort().join('|');
 
   const lessons = useMemo(() => getLessonsForStage(selectedStage), [selectedStage]);
   const lessonIds = lessons.map((l) => l.id);
@@ -36,12 +37,15 @@ export default function HomeTabScreen() {
     () => new Set(completedKey ? completedKey.split('|') : []),
     [completedKey],
   );
-  const doneCount = lessonIds.filter((id) => completedIds.has(id)).length;
+  const doneCount = useMemo(() => {
+    const checks = new Set(checkKey ? checkKey.split('|') : []);
+    return lessonIds.filter((id) => checks.has(id)).length;
+  }, [checkKey, lessonIds]);
   const headline = getHomeHeadline(selectedStage);
-  const buildingName = activeBuilding?.name?.toUpperCase() ?? 'MY PLOT';
-  const typeLabel = BUILDING_TYPE_LABELS[selectedType].toUpperCase();
+  const buildingName = activeBuilding?.name ?? 'My plot';
+  const typeLabel = BUILDING_TYPE_LABELS[selectedType];
   const headlineSize = width < 360 ? 26 : width < 400 ? 28 : 30;
-  const characterSize = width < 360 ? 84 : 92;
+  const characterSize = width < 360 ? 70 : 78;
 
   return (
     <BlueScreen edges={['top']} contentStyle={styles.content}>
@@ -55,15 +59,15 @@ export default function HomeTabScreen() {
           style={styles.selectorPressable}
         >
           <View style={styles.selectorPill}>
-            <Home color={colors.white} size={16} strokeWidth={2.2} />
+            <AppIcon name="homeType" color={colors.white} size={16} strokeWidth={2.2} />
             <Text style={styles.selectorText} numberOfLines={1}>
               {buildingName} · {typeLabel}
             </Text>
-            <Pencil color={colors.white} size={14} />
+            <AppIcon name="pencil" color={colors.white} size={14} />
           </View>
         </Pressable>
         <Text style={styles.progressMeta} numberOfLines={1}>
-          {doneCount} OF {lessons.length} DONE
+          {doneCount} of {lessons.length} done
         </Text>
       </View>
 
@@ -80,9 +84,9 @@ export default function HomeTabScreen() {
       </Text>
 
       <View style={styles.mrCard}>
-        <MrCheckerCharacter expression="greeting" size={characterSize} style={styles.mrCharacter} />
+        <MrCheckerCharacter expression="explaining" size={characterSize} style={styles.mrCharacter} />
         <SpeechBubble
-          text="START HERE. THESE CHECKS SAVE THE MOST MONEY LATER."
+          text="Start here. These checks will save your building / property & your money in repairs / modifications later."
           tail="left"
           style={styles.mrBubble}
         />
@@ -135,7 +139,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
     flex: 1,
     minWidth: 0,
-    textTransform: 'uppercase',
   },
   progressMeta: {
     fontFamily: fontFamilies.bold,
@@ -148,25 +151,26 @@ const styles = StyleSheet.create({
   headline: {
     fontFamily: fontFamilies.bold,
     color: colors.white,
-    textTransform: 'uppercase',
     letterSpacing: 0.2,
     marginTop: spacing.lg,
     marginBottom: spacing.lg,
   },
   mrCard: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     gap: spacing.sm,
     marginBottom: spacing.xl,
     borderWidth: 1.5,
     borderColor: 'rgba(224,230,255,0.55)',
     borderRadius: radius.xl,
-    paddingLeft: spacing.xs,
+    paddingLeft: spacing.sm,
     paddingRight: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+    overflow: 'visible',
   },
   mrCharacter: {
-    marginBottom: -2,
+    marginBottom: 0,
   },
   mrBubble: {
     flex: 1,

@@ -18,9 +18,13 @@ Then press `i` (iOS simulator), `a` (Android), or scan the QR code with Expo Go.
 npm run typecheck
 ```
 
-## Demo credentials
+## Development authentication
 
-- OTP (auth + request verify): `123456`
+Live OTP is not configured. When `EXPO_PUBLIC_USE_MOCK_API=true` (the default), sign-in and request verification use an isolated development mock. The mock code is documented in `src/constants/config.ts` and must not be treated as production authentication.
+
+## First-run flow
+
+Splash → Why checks matter → How UrChecker works → Building stage → Home. Returning users skip onboarding. Guests can explore Home, Ask, University guides and lessons without signing in.
 
 ## Architecture
 

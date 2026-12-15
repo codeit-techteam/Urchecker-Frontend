@@ -4,6 +4,15 @@ import { getSafeStorage } from '@/utils/safeStorage';
 import { authService } from '@/services/auth/authService';
 import { profileService } from '@/services/profile/profile.service';
 import { configureApiClient } from '@/services/api/client';
+import {
+  deleteUserSession,
+  loadProfile,
+  moveProfilePhone,
+  saveProfile,
+  sessionKeyForUser,
+  switchSession,
+  GUEST_SESSION_KEY,
+} from '@/services/session/sessionVault';
 import type { UserProfile } from '@/types';
 
 type OtpPurpose = 'login' | 'change_phone';
@@ -22,6 +31,7 @@ type AuthState = {
   error: string | null;
   setHydrated: () => void;
   completeOnboarding: () => void;
+  resetOnboarding: () => void;
   sendOtp: (phone: string, countryCode?: string) => Promise<void>;
   verifyOtp: (otp: string) => Promise<boolean>;
   startPhoneChange: (phone: string, countryCode?: string) => Promise<void>;
@@ -41,7 +51,12 @@ export const useAuthStore = create<AuthState>()(
       configureApiClient({
         getToken: () => get().token,
         onUnauthorized: () => {
+          const user = get().user;
           set({ token: null, user: null, isAuthenticated: false });
+          void (async () => {
+            if (user) await saveProfile(user);
+            await switchSession(GUEST_SESSION_KEY);
+          })();
         },
       });
 
@@ -60,6 +75,7 @@ export const useAuthStore = create<AuthState>()(
 
         setHydrated: () => set({ isHydrated: true }),
         completeOnboarding: () => set({ hasOnboarded: true }),
+        resetOnboarding: () => set({ hasOnboarded: false }),
 
         sendOtp: async (phone, countryCode = '+91') => {
           set({
@@ -93,26 +109,35 @@ export const useAuthStore = create<AuthState>()(
               phone,
               otp,
               get().otpRequestId || undefined,
+              get().pendingCountryCode,
             );
-            const displayName = session.user.name?.trim() || 'UrChecker Member';
-            set({
-              token: session.token,
-              user: {
-                id: session.user.id,
-                name: displayName,
-                phone,
-                countryCode: get().pendingCountryCode,
-                email: session.user.email,
-                avatarInitials: displayName
+            const countryCode = get().pendingCountryCode;
+            const saved = await loadProfile(phone, countryCode);
+            const displayName =
+              saved?.name?.trim() || session.user.name?.trim() || 'UrChecker Member';
+            const user: UserProfile = {
+              id: saved?.id || session.user.id,
+              name: displayName,
+              phone,
+              countryCode,
+              email: saved?.email ?? session.user.email,
+              avatarInitials:
+                saved?.avatarInitials ||
+                displayName
                   .split(' ')
                   .filter(Boolean)
                   .map((p) => p[0])
                   .join('')
                   .slice(0, 2)
                   .toUpperCase(),
-                language: session.user.language ?? 'en',
-                createdAt: session.user.createdAt || new Date().toISOString(),
-              },
+              language: saved?.language ?? session.user.language ?? 'en',
+              createdAt: saved?.createdAt || session.user.createdAt || new Date().toISOString(),
+            };
+            await saveProfile(user);
+            await switchSession(sessionKeyForUser(user.id), { claimGuest: true });
+            set({
+              token: session.token,
+              user,
               isAuthenticated: true,
               isLoading: false,
               otpRequestId: null,
@@ -167,6 +192,7 @@ export const useAuthStore = create<AuthState>()(
               otp,
               get().pendingCountryCode,
             );
+            await moveProfilePhone(user, phone, get().pendingCountryCode);
             set({
               user: updated,
               isLoading: false,
@@ -190,6 +216,7 @@ export const useAuthStore = create<AuthState>()(
           set({ isLoading: true, error: null });
           try {
             const updated = await profileService.updateProfile(user, patch);
+            await saveProfile(updated);
             set({ user: updated, isLoading: false });
             return true;
           } catch (e) {
@@ -215,6 +242,7 @@ export const useAuthStore = create<AuthState>()(
               .toUpperCase();
           }
           set({ user: next });
+          void saveProfile(next);
         },
 
         deleteAccount: async () => {
@@ -230,6 +258,7 @@ export const useAuthStore = create<AuthState>()(
               return { ok: false, message: 'Account deletion was not confirmed by the server.' };
             }
             await authService.logout();
+            await deleteUserSession(user);
             set({
               token: null,
               user: null,
@@ -251,10 +280,13 @@ export const useAuthStore = create<AuthState>()(
         },
 
         logout: async () => {
+          const current = get().user;
           set({ isLoading: true });
           try {
+            if (current) await saveProfile(current);
             await authService.logout();
           } finally {
+            await switchSession(GUEST_SESSION_KEY);
             set({
               token: null,
               user: null,
@@ -263,6 +295,7 @@ export const useAuthStore = create<AuthState>()(
               otpRequestId: null,
               otpPurpose: 'login',
               isLoading: false,
+              error: null,
             });
           }
         },

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronRight, FileText, ShieldCheck } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { MrCheckerMessage } from '@/components/mr-checker/MrCheckerMessage';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import { colors, fontFamilies, spacing } from '@/theme';
@@ -18,14 +18,14 @@ export function RequestsEmptyState({ style }: Props) {
   return (
     <View style={[styles.wrap, style]}>
       <MrCheckerMessage
-        message="NO REQUESTS YET. I'LL KEEP THEM ALL HERE."
-        expression="thinking"
+        message="No requests yet. I'll keep them all here."
+        expression="greeting"
         characterSize={96}
         style={styles.mascot}
       />
       <Text style={styles.caption}>Quotes, expert visits and reports, in one place.</Text>
 
-      <Text style={styles.sectionLabel}>WHAT YOU WILL TRACK HERE</Text>
+      <Text style={styles.sectionLabel}>What you will track here</Text>
       <View style={styles.trackRow}>
         {TRACK_STEPS.map((step, index) => (
           <View key={step} style={styles.trackStep}>
@@ -38,7 +38,7 @@ export function RequestsEmptyState({ style }: Props) {
         ))}
       </View>
 
-      <Text style={[styles.sectionLabel, styles.startLabel]}>START A REQUEST</Text>
+      <Text style={[styles.sectionLabel, styles.startLabel]}>Start a request</Text>
       <WhiteCard
         bordered
         onPress={() => router.push('/diagnosis/not-yet')}
@@ -46,13 +46,13 @@ export function RequestsEmptyState({ style }: Props) {
       >
         <View style={styles.optionRow}>
           <View style={styles.iconWrap}>
-            <ShieldCheck color={colors.brand.electric} size={22} />
+            <AppIcon name="shieldCheck" color={colors.brand.electric} size={22} />
           </View>
           <View style={styles.optionText}>
-            <Text style={styles.optionTitle}>GET A CHECK DONE</Text>
+            <Text style={styles.optionTitle}>Get a check done</Text>
             <Text style={styles.optionSub}>Verified engineers and labs</Text>
           </View>
-          <ChevronRight color={colors.brand.navy} size={22} />
+          <AppIcon name="chevronRight" color={colors.brand.navy} size={22} />
         </View>
       </WhiteCard>
 
@@ -63,13 +63,13 @@ export function RequestsEmptyState({ style }: Props) {
       >
         <View style={styles.optionRow}>
           <View style={styles.iconWrap}>
-            <FileText color={colors.brand.electric} size={22} />
+            <AppIcon name="pdf" color={colors.brand.electric} size={22} />
           </View>
           <View style={styles.optionText}>
-            <Text style={styles.optionTitle}>VERIFY A REPORT I HAVE</Text>
+            <Text style={styles.optionTitle}>Verify a report I have</Text>
             <Text style={styles.optionSub}>Plain words or expert check</Text>
           </View>
-          <ChevronRight color={colors.brand.navy} size={22} />
+          <AppIcon name="chevronRight" color={colors.brand.navy} size={22} />
         </View>
       </WhiteCard>
     </View>
@@ -95,7 +95,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 0.6,
     color: colors.white,
-    textTransform: 'uppercase',
     marginTop: spacing.sm,
   },
   startLabel: {
@@ -168,7 +167,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 14,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
   },
   optionSub: {
     fontFamily: fontFamilies.regular,

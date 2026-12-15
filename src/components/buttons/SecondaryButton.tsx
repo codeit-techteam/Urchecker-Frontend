@@ -80,7 +80,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 14,
     letterSpacing: 0.4,
-    textTransform: 'uppercase',
     color: colors.white,
   },
 });

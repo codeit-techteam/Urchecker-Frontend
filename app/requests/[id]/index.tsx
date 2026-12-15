@@ -1,14 +1,15 @@
 import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, MapPin } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import { MrCheckerMessage } from '@/components/mr-checker/MrCheckerMessage';
 import { useRequestStore } from '@/store';
 import { REQUEST_TIMELINE } from '@/mocks/requests';
-import { formatRequestListDate, listStatusBadge, timelineActionIndex } from '@/utils/requestUi';
+import { displayCheckTitle, formatRequestListDate, listStatusBadge, timelineActionIndex } from '@/utils/requestUi';
+import { goBackOrReplace } from '@/utils/navigation';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 export default function RequestDetailScreen() {
@@ -30,9 +31,9 @@ export default function RequestDetailScreen() {
         }
       }
       if (state === 'current') {
-        dateLabel = item.key === 'quote_accepted' ? 'NOW' : formatRequestListDate(request.updatedAt || request.createdAt);
+        dateLabel = item.key === 'quote_accepted' ? 'Now' : formatRequestListDate(request.updatedAt || request.createdAt);
         if (item.key === 'quote_accepted' && request.status === 'quote_sent') {
-          dateLabel = 'NOW';
+          dateLabel = 'Now';
         }
       }
       if (item.key === 'visit_scheduled' && request.visitDate && state !== 'upcoming') {
@@ -46,7 +47,7 @@ export default function RequestDetailScreen() {
     return (
       <BlueScreen>
         <Text style={styles.missing}>Request not found.</Text>
-        <PrimaryButton title="Back" onPress={() => router.back()} />
+        <PrimaryButton title="Back" onPress={() => goBackOrReplace(router, '/(tabs)/requests')} />
       </BlueScreen>
     );
   }
@@ -60,18 +61,18 @@ export default function RequestDetailScreen() {
     request.status === 'completed';
 
   const speech = showQuoteCta && request.status === 'quote_sent'
-    ? 'YOUR TURN! YOUR QUOTE IS READY. CHECK IT BELOW.'
+    ? 'Your turn! Your quote is ready. Check it below.'
     : request.status === 'quote_accepted'
-      ? 'GREAT! OUR TEAM WILL CALL TO FIX YOUR VISIT.'
+      ? 'Great! Our team will call to fix your visit.'
       : showReportCta
-        ? 'GOOD NEWS! YOUR REPORT EXPLANATION IS READY.'
-        : "I'LL UPDATE YOU HERE AT EVERY STEP.";
+        ? 'Good news! Your report explanation is ready.'
+        : "I'll update you here at every step.";
 
   return (
     <BlueScreen contentStyle={styles.content}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn}>
-          <ChevronLeft color={colors.white} size={22} />
+        <Pressable onPress={() => goBackOrReplace(router, '/(tabs)/requests')} style={styles.backBtn}>
+          <AppIcon name="chevronLeft" color={colors.white} size={22} />
         </Pressable>
         <Text style={styles.headerId}>{request.id}</Text>
         <View style={styles.badge}>
@@ -79,7 +80,7 @@ export default function RequestDetailScreen() {
         </View>
       </View>
 
-      <Text style={styles.title}>{request.checkTitle}</Text>
+      <Text style={styles.title}>{displayCheckTitle(request.checkTitle)}</Text>
 
       <MrCheckerMessage
         message={speech}
@@ -89,7 +90,7 @@ export default function RequestDetailScreen() {
       />
 
       <WhiteCard bordered style={styles.card}>
-        <Text style={styles.cardEyebrow}>PROGRESS</Text>
+        <Text style={styles.cardEyebrow}>Progress</Text>
         {timeline.map((item) => (
           <View
             key={item.id}
@@ -102,14 +103,11 @@ export default function RequestDetailScreen() {
                 item.state === 'current' && styles.timelineDotCurrent,
               ]}
             >
-              <Text
-                style={[
-                  styles.timelineDotText,
-                  item.state === 'current' && styles.timelineDotTextCurrent,
-                ]}
-              >
-                {item.state === 'done' ? '✓' : item.state === 'current' ? '!' : ''}
-              </Text>
+              {item.state === 'done' ? (
+                <AppIcon name="check" size={12} color={colors.white} strokeWidth={2.6} />
+              ) : item.state === 'current' ? (
+                <AppIcon name="alert" size={12} color={colors.brand.electric} />
+              ) : null}
             </View>
             <View style={styles.timelineCopy}>
               <Text
@@ -135,10 +133,10 @@ export default function RequestDetailScreen() {
 
       <WhiteCard bordered style={styles.siteCard}>
         <View style={styles.siteIcon}>
-          <MapPin color={colors.brand.electric} size={20} />
+          <AppIcon name="mapPin" color={colors.brand.electric} size={20} />
         </View>
         <View style={styles.siteCopy}>
-          <Text style={styles.siteEyebrow}>YOUR SITE</Text>
+          <Text style={styles.siteEyebrow}>Your site</Text>
           <Text style={styles.siteAddress}>
             {request.address}, {request.city}
           </Text>
@@ -152,31 +150,35 @@ export default function RequestDetailScreen() {
 
       <View style={styles.actions}>
         <PrimaryButton
-          title="TALK TO TEAM"
+          title="Talk to team"
           variant="outline"
           style={styles.action}
           onPress={() => router.push('/support')}
         />
         {showQuoteCta && request.status === 'quote_sent' ? (
           <PrimaryButton
-            title="VIEW QUOTE →"
+            title="View quote →"
             style={styles.action}
             onPress={() => router.push(`/requests/${request.id}/quote`)}
           />
         ) : showReportCta ? (
           <PrimaryButton
-            title="VIEW REPORT →"
+            title="View report →"
             style={styles.action}
             onPress={() => router.push(`/requests/${request.id}/report`)}
           />
         ) : request.quote ? (
           <PrimaryButton
-            title="VIEW QUOTE →"
+            title="View quote →"
             style={styles.action}
             onPress={() => router.push(`/requests/${request.id}/quote`)}
           />
         ) : (
-          <PrimaryButton title="VIEW QUOTE →" style={styles.action} disabled />
+          <PrimaryButton
+            title="View quote →"
+            style={styles.action}
+            onPress={() => router.push(`/requests/${request.id}/quote`)}
+          />
         )}
       </View>
     </BlueScreen>
@@ -226,7 +228,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 24,
     color: colors.white,
-    textTransform: 'uppercase',
     marginBottom: spacing.md,
   },
   mascot: {
@@ -241,7 +242,6 @@ const styles = StyleSheet.create({
     color: colors.brand.electric,
     letterSpacing: 0.4,
     marginBottom: spacing.md,
-    textTransform: 'uppercase',
   },
   timelineRow: {
     flexDirection: 'row',
@@ -304,7 +304,6 @@ const styles = StyleSheet.create({
   timelineDateNow: {
     color: colors.brand.electric,
     fontFamily: fontFamilies.bold,
-    textTransform: 'uppercase',
   },
   siteCard: {
     flexDirection: 'row',

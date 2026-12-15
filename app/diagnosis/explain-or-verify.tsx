@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MessageCircle, Shield } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
@@ -74,18 +74,18 @@ export default function ExplainOrVerifyScreen() {
   return (
     <BlueScreen contentStyle={styles.content}>
       <UrCheckerLogo style={styles.logo} />
-      <Text style={styles.eyebrow}>YOUR REPORT</Text>
-      <Text style={styles.heading}>DO YOU KNOW WHAT IT REALLY SAYS?</Text>
+      <Text style={styles.eyebrow}>Your report</Text>
+      <Text style={styles.heading}>Do you know what it really says?</Text>
 
       <View style={styles.introRow}>
-        <View style={styles.avatarWrap}>
-          <MrCheckerCharacter expression="thinking" size={64} />
-        </View>
         <SpeechBubble
-          text="REPORTS ARE TECHNICAL. MY EXPERTS WILL EXPLAIN YOURS SIMPLY."
-          tail="left"
+          text="Reports are technical. My experts will explain yours simply."
+          tail="right"
           style={styles.introBubble}
         />
+        <View style={styles.characterSlot}>
+          <MrCheckerCharacter expression="explaining" size={112} />
+        </View>
       </View>
 
       <WhiteCard style={styles.gaugeCard}>
@@ -94,11 +94,10 @@ export default function ExplainOrVerifyScreen() {
 
       <View style={styles.options}>
         <DiagnosisOptionCard
-          title="EXPLAIN MY REPORT"
+          title="Explain my report"
           subtitle="Plain words, in 24 hours"
           icon={
-            <MessageCircle
-              color={choice === 'explain_report' ? colors.brand.electric : colors.white}
+            <AppIcon name="ask" color={choice === 'explain_report' ? colors.brand.electric : colors.white}
               size={22}
             />
           }
@@ -106,11 +105,10 @@ export default function ExplainOrVerifyScreen() {
           onPress={() => setExplainOrVerifyChoice('explain_report')}
         />
         <DiagnosisOptionCard
-          title="VERIFY WITH AN EXPERT"
+          title="Verify with an expert"
           subtitle="An independent engineer checks it"
           icon={
-            <Shield
-              color={choice === 'verify_report' ? colors.brand.electric : colors.white}
+            <AppIcon name="shield" color={choice === 'verify_report' ? colors.brand.electric : colors.white}
               size={22}
             />
           }
@@ -127,7 +125,7 @@ export default function ExplainOrVerifyScreen() {
         />
       ) : null}
 
-      <PrimaryButton title="CONTINUE →" onPress={() => void onContinue()} />
+      <PrimaryButton title="Continue →" onPress={() => void onContinue()} />
     </BlueScreen>
   );
 }
@@ -140,7 +138,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: 'rgba(255,255,255,0.92)',
     letterSpacing: 0.5,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
   },
   heading: {
@@ -148,27 +145,27 @@ const styles = StyleSheet.create({
     fontSize: 24,
     lineHeight: 30,
     color: colors.white,
-    textTransform: 'uppercase',
     marginBottom: spacing.lg,
   },
   introRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
+    alignItems: 'flex-end',
+    gap: spacing.xs,
     marginBottom: spacing.lg,
+    overflow: 'visible',
   },
-  avatarWrap: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.12)',
+  characterSlot: {
+    width: 116,
+    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'flex-end',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.35)',
+    overflow: 'visible',
   },
-  introBubble: { flex: 1 },
+  introBubble: {
+    flex: 1,
+    minWidth: 0,
+    marginBottom: spacing.md,
+  },
   gaugeCard: { marginBottom: spacing.lg },
   options: { gap: spacing.md, marginBottom: spacing.lg },
   fileBar: { marginBottom: spacing.lg },

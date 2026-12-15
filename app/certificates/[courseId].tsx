@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowRight, Check, Download } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import { MrCheckerCharacter } from '@/components/mr-checker/MrCheckerCharacter';
@@ -74,14 +74,14 @@ export default function CertificateScreen() {
 
         <View style={styles.hero}>
           <View style={styles.boomWrap}>
-            <YellowHighlight text="Boom!" style={styles.boom} />
+            <YellowHighlight text="BOOM!" style={styles.boom} />
             <Text style={styles.courseDone}>Course done!</Text>
           </View>
-          <MrCheckerCharacter expression="celebration" size={110} />
+          <MrCheckerCharacter expression="greeting" size={110} />
         </View>
 
         <SpeechBubble
-          text={`Well done, ${firstName}! Here's your badge.`}
+          text={`WELL DONE, ${firstName.toUpperCase()}! HERE'S YOUR BADGE.`}
           tail="bottom"
           style={styles.bubble}
         />
@@ -89,7 +89,7 @@ export default function CertificateScreen() {
         <WhiteCard style={styles.certCard} bordered>
           <View style={styles.certRow}>
             <View style={styles.badge}>
-              <Check size={24} color={colors.white} />
+              <AppIcon name="check" size={24} color={colors.white} />
             </View>
             <View style={styles.certText}>
               <Text style={styles.certLabel}>Certificate earned</Text>
@@ -102,7 +102,7 @@ export default function CertificateScreen() {
               ) : null}
             </View>
             <Pressable style={styles.download} onPress={() => void onDownload()}>
-              <Download size={20} color={colors.brand.electric} />
+              <AppIcon name="download" size={20} color={colors.brand.electric} />
             </Pressable>
           </View>
         </WhiteCard>
@@ -117,7 +117,7 @@ export default function CertificateScreen() {
           {course.lessons.map((lesson, index) => (
             <View key={lesson.id} style={styles.lessonRow}>
               <View style={styles.checkCircle}>
-                <Check size={14} color={colors.white} />
+                <AppIcon name="check" size={14} color={colors.white} />
               </View>
               <Text style={styles.lessonName}>
                 {index + 1}. {lesson.title}
@@ -132,10 +132,10 @@ export default function CertificateScreen() {
             <View style={styles.upNextTextWrap}>
               <Text style={styles.upNextLabel}>Up next</Text>
               <Text style={styles.upNextText}>
-                {nextCourse.title} · {nextCourse.duration} · {nextCourse.level}
+                {nextCourse.title} · {nextCourse.duration} · {nextCourse.level.charAt(0).toUpperCase() + nextCourse.level.slice(1)}
               </Text>
             </View>
-            <ArrowRight size={18} color={colors.white} />
+            <AppIcon name="arrowRight" size={18} color={colors.white} />
           </Pressable>
         ) : null}
 
@@ -199,6 +199,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.brand.electric,
     textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   certTitle: {
     fontFamily: fontFamilies.bold,
@@ -238,11 +239,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.brand.electric,
     textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   lessonsCount: {
     fontFamily: fontFamilies.bold,
     fontSize: 12,
     color: colors.brand.electric,
+    textTransform: 'uppercase',
   },
   lessonRow: {
     flexDirection: 'row',
@@ -286,15 +289,15 @@ const styles = StyleSheet.create({
   upNextLabel: {
     fontFamily: fontFamilies.bold,
     fontSize: 11,
-    color: colors.brand.yellow,
-    textTransform: 'uppercase',
+    color: colors.white,
     marginBottom: 2,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   upNextText: {
     fontFamily: fontFamilies.semibold,
     fontSize: 13,
     color: colors.white,
-    textTransform: 'capitalize',
   },
   footer: { flexDirection: 'row', gap: spacing.sm },
   ghostBtn: {
@@ -311,6 +314,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.white,
     textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   primaryBtn: {
     flex: 1.2,
@@ -328,5 +332,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.brand.electric,
     textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
 });

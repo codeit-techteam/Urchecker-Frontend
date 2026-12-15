@@ -1,6 +1,11 @@
-import React from 'react';
-import { Image, StyleSheet, View, ViewStyle } from 'react-native';
-import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
+import React, { useEffect } from 'react';
+import { Image, StyleSheet, View, type ImageSourcePropType, type ViewStyle } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { colors } from '@/theme';
 
 export type MrCheckerExpression =
@@ -18,43 +23,31 @@ type Props = {
   framed?: boolean;
   /** Circular face crop for cards / conversation rows. */
   avatar?: boolean;
+  animate?: boolean;
 };
 
-const IMAGE_MAP: Partial<Record<MrCheckerExpression, number>> = {
-  greeting: require('../../../assets/characters/mr-checker-greeting.png'),
-  welcoming: require('../../../assets/characters/mr-checker-greeting.png'),
-  thinking: require('../../../assets/characters/mr-checker-thinking.png'),
-  explaining: require('../../../assets/characters/mr-checker-explaining.png'),
-};
-
+const GREETING = require('../../../assets/characters/mr-checker-greeting.png');
+const THINKING = require('../../../assets/characters/mr-checker-thinking.png');
+const EXPLAINING = require('../../../assets/characters/mr-checker-explaining.png');
 const AVATAR_SOURCE = require('../../../assets/characters/mr-checker-avatar.png');
 
-/** Fallback vector illustration when photo crop is unavailable. */
-function MrCheckerSvg({ size }: { size: number }) {
-  const s = size;
-  return (
-    <Svg width={s} height={s * 1.15} viewBox="0 0 160 184">
-      <Ellipse cx="80" cy="178" rx="48" ry="6" fill="rgba(16,26,58,0.15)" />
-      <Path d="M40 110 C40 70 55 48 80 48 C105 48 120 70 120 110 L120 170 L40 170 Z" fill="#FFFFFF" />
-      <Rect x="52" y="88" width="56" height="70" rx="6" fill={colors.brand.navy} />
-      <Path d="M40 110 L52 95 L52 170 L40 170 Z" fill="#F2F4FF" />
-      <Path d="M120 110 L108 95 L108 170 L120 170 Z" fill="#F2F4FF" />
-      <Circle cx="108" cy="108" r="10" fill={colors.brand.electric} />
-      <Path d="M104 108 L107 111 L113 104" stroke="#fff" strokeWidth="2" fill="none" />
-      <Circle cx="80" cy="52" r="34" fill="#E8D5C4" />
-      <Path
-        d="M48 48 C52 22 70 14 80 16 C96 12 112 24 112 48 C100 40 90 42 80 42 C70 42 58 38 48 48 Z"
-        fill="#9AA0A8"
-      />
-      <Ellipse cx="68" cy="54" rx="7" ry="7" fill="#fff" stroke={colors.brand.navy} strokeWidth="2" />
-      <Ellipse cx="92" cy="54" rx="7" ry="7" fill="#fff" stroke={colors.brand.navy} strokeWidth="2" />
-      <Circle cx="68" cy="54" r="2.5" fill={colors.brand.navy} />
-      <Circle cx="92" cy="54" r="2.5" fill={colors.brand.navy} />
-      <Path d="M70 68 Q80 74 90 68" stroke={colors.brand.navy} strokeWidth="2" fill="none" />
-      <Path d="M62 78 Q80 88 98 78" stroke="#B8A090" strokeWidth="3" fill="none" />
-    </Svg>
-  );
-}
+const IMAGE_MAP: Record<MrCheckerExpression, ImageSourcePropType> = {
+  greeting: GREETING,
+  welcoming: GREETING,
+  thinking: THINKING,
+  explaining: EXPLAINING,
+  pointing: EXPLAINING,
+  celebration: GREETING,
+};
+
+const ASPECT: Record<MrCheckerExpression, number> = {
+  greeting: 906 / 674,
+  welcoming: 906 / 674,
+  thinking: 410 / 246,
+  explaining: 280 / 184,
+  pointing: 280 / 184,
+  celebration: 906 / 674,
+};
 
 export function MrCheckerCharacter({
   expression = 'greeting',
@@ -62,10 +55,26 @@ export function MrCheckerCharacter({
   style,
   framed = false,
   avatar = false,
+  animate,
 }: Props) {
+  const shouldAnimate = animate ?? !avatar;
+  const opacity = useSharedValue(shouldAnimate ? 0 : 1);
+  const translateY = useSharedValue(shouldAnimate ? 10 : 0);
+
+  useEffect(() => {
+    if (!shouldAnimate) return;
+    opacity.value = withTiming(1, { duration: 280, easing: Easing.out(Easing.cubic) });
+    translateY.value = withTiming(0, { duration: 320, easing: Easing.out(Easing.cubic) });
+  }, [opacity, shouldAnimate, translateY]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateY: translateY.value }],
+  }));
+
   if (avatar) {
     return (
-      <View
+      <Animated.View
         style={[
           styles.avatar,
           {
@@ -73,6 +82,7 @@ export function MrCheckerCharacter({
             height: size,
             borderRadius: size / 2,
           },
+          animatedStyle,
           style,
         ]}
       >
@@ -82,36 +92,39 @@ export function MrCheckerCharacter({
           resizeMode="cover"
           accessibilityLabel="Mr. Checker"
         />
-      </View>
+      </Animated.View>
     );
   }
 
   const source = IMAGE_MAP[expression];
-  // Greeting / thinking art is taller portrait; keep other expressions near-square.
-  const aspect =
-    expression === 'greeting' || expression === 'welcoming'
-      ? 1.55
-      : expression === 'thinking'
-        ? 1.68
-        : 1.15;
-  const height = size * aspect;
+  const height = Math.round(size * ASPECT[expression]);
 
   return (
-    <View style={[framed && styles.frame, { width: size, height }, style]}>
-      {source ? (
-        <Image
-          source={source}
-          style={{ width: size, height }}
-          resizeMode="contain"
-        />
-      ) : (
-        <MrCheckerSvg size={size} />
-      )}
-    </View>
+    <Animated.View
+      style={[
+        styles.figure,
+        framed && styles.frame,
+        { width: size, height },
+        animatedStyle,
+        style,
+      ]}
+    >
+      <Image
+        source={source}
+        style={{ width: size, height }}
+        resizeMode="contain"
+        accessibilityLabel="Mr. Checker"
+      />
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  figure: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    overflow: 'visible',
+  },
   avatar: {
     overflow: 'hidden',
     backgroundColor: colors.brand.light,
@@ -123,7 +136,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.55)',
     borderRadius: 24,
     overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingTop: 8,
+    backgroundColor: 'transparent',
   },
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 type Props = {
@@ -43,7 +43,7 @@ export function DiagnosisOptionCard({
         </View>
         {selected ? (
           <View style={styles.check}>
-            <Check color={colors.white} size={16} strokeWidth={3} />
+            <AppIcon name="check" color={colors.white} size={16} strokeWidth={2.6} />
           </View>
         ) : (
           <View style={styles.checkPlaceholder} />
@@ -92,7 +92,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 14,
     letterSpacing: 0.3,
-    textTransform: 'uppercase',
   },
   titleSelected: { color: colors.brand.navy },
   titleIdle: { color: colors.white },

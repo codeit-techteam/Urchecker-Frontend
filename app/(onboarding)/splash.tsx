@@ -5,26 +5,39 @@ import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { MrCheckerCharacter } from '@/components/mr-checker/MrCheckerCharacter';
 import { SpeechBubble } from '@/components/speech-bubbles/SpeechBubble';
-import { YellowHighlight } from '@/components/speech-bubbles/YellowHighlight';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { colors, fontFamilies, spacing } from '@/theme';
+import { useAuthStore } from '@/store';
 
 export default function OnboardingSplashScreen() {
   const router = useRouter();
+  const isAuthHydrated = useAuthStore((s) => s.isHydrated);
   const navigated = useRef(false);
 
-  const goNext = () => {
-    if (navigated.current) return;
-    navigated.current = true;
-    router.push('/(onboarding)/why-checks');
-  };
-
   useEffect(() => {
-    // Auto-advance so the intro never feels stuck if the CTA is missed.
-    const timer = setTimeout(goNext, 2800);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
+    if (useAuthStore.persist.hasHydrated() && !useAuthStore.getState().isHydrated) {
+      useAuthStore.getState().setHydrated();
+    }
+    const unsub = useAuthStore.persist.onFinishHydration(() => {
+      useAuthStore.getState().setHydrated();
+    });
+    const timeout = setTimeout(() => {
+      if (!useAuthStore.getState().isHydrated) {
+        useAuthStore.getState().setHydrated();
+      }
+    }, 1500);
+    return () => {
+      unsub();
+      clearTimeout(timeout);
+    };
   }, []);
+
+  const goNext = () => {
+    if (navigated.current || !isAuthHydrated) return;
+    navigated.current = true;
+    // Splash always continues into the onboarding sequence.
+    router.replace('/(onboarding)/why-checks');
+  };
 
   return (
     <BlueScreen scroll={false} contentStyle={styles.content}>
@@ -32,16 +45,15 @@ export default function OnboardingSplashScreen() {
 
       <Pressable style={styles.hero} onPress={goNext} accessibilityRole="button">
         <View style={styles.bubbles}>
-          <SpeechBubble text="HI, I'M MR. CHECKER!" tail="none" />
-          <YellowHighlight text="I'M YOUR MR. CHECKER." style={styles.highlight} />
+          <SpeechBubble text="Hi, I'm Mr. Checker!" tail="none" />
         </View>
-        <MrCheckerCharacter expression="greeting" size={180} framed />
+        <MrCheckerCharacter expression="welcoming" size={188} />
       </Pressable>
 
       <View style={styles.footer}>
-        <PrimaryButton title="LET'S GO →" onPress={goNext} />
+        <PrimaryButton title="Let's go →" onPress={goNext} disabled={!isAuthHydrated} />
         <Text style={styles.tagline}>
-          For any building · plot · home · office · shop · factory
+          For any checks related to design, building & Construction
         </Text>
       </View>
     </BlueScreen>
@@ -70,9 +82,6 @@ const styles = StyleSheet.create({
     maxWidth: 320,
     marginBottom: spacing.md,
   },
-  highlight: {
-    marginTop: spacing.xs,
-  },
   footer: {
     gap: spacing.md,
     paddingBottom: spacing.md,
@@ -84,5 +93,6 @@ const styles = StyleSheet.create({
     color: colors.text.onBlueMuted,
     textAlign: 'center',
     lineHeight: 18,
+    paddingHorizontal: spacing.sm,
   },
 });

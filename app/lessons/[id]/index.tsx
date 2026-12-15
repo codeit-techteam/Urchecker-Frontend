@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, ChevronRight, ImageIcon } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { IconButton } from '@/components/common/IconButton';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
@@ -10,6 +10,7 @@ import { colors, fontFamilies, radius, spacing } from '@/theme';
 import { getLessonById, getLessonsForStage, SOIL_TEST_DESCRIPTION } from '@/data/lessons';
 import { useLessonStore, useSettingsStore } from '@/store';
 import { BUILDING_STAGE_SHORT } from '@/types/building';
+import { goBackOrReplace } from '@/utils/navigation';
 
 export default function LessonVideoScreen() {
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function LessonVideoScreen() {
     return (
       <BlueScreen scroll={false} contentStyle={styles.missing}>
         <Text style={styles.missingText}>Lesson not found.</Text>
-        <PrimaryButton title="GO HOME" onPress={() => router.replace('/(tabs)/home')} />
+        <PrimaryButton title="Go home" onPress={() => router.replace('/(tabs)/home')} />
       </BlueScreen>
     );
   }
@@ -73,11 +74,11 @@ export default function LessonVideoScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <IconButton onPress={() => router.back()} accessibilityLabel="Go back" size={40}>
-            <ChevronLeft color={colors.white} size={22} strokeWidth={2.4} />
+          <IconButton onPress={() => goBackOrReplace(router, '/(tabs)/home')} accessibilityLabel="Go back" size={40}>
+            <AppIcon name="chevronLeft" color={colors.white} size={22} strokeWidth={2.4} />
           </IconButton>
           <Text style={styles.headerTitle} numberOfLines={1}>
-            CHECK {lesson.episodeNumber} · {lesson.title}
+            Check {lesson.episodeNumber} · {lesson.title}
           </Text>
           <View style={styles.durationBadge}>
             <Text style={styles.durationBadgeText}>{lesson.duration}</Text>
@@ -95,7 +96,7 @@ export default function LessonVideoScreen() {
         />
 
         <Text style={styles.meta}>
-          {stageLabel} · CHECK {lesson.episodeNumber} OF {totalChecks}
+          {stageLabel} · Check {lesson.episodeNumber} of {totalChecks}
         </Text>
         <Text style={styles.lessonTitle}>{lesson.title}</Text>
         <Text style={styles.lessonBody}>{description}</Text>
@@ -105,19 +106,19 @@ export default function LessonVideoScreen() {
           onPress={() => router.push(`/lessons/${lesson.id}/picture`)}
           accessibilityRole="button"
         >
-          <ImageIcon color={colors.white} size={18} />
+          <AppIcon name="image" color={colors.white} size={18} />
           <Text style={styles.pictureLinkText}>
             {preferPictures
               ? 'Data saver / Wi-Fi-only is on — use picture mode'
               : 'Slow internet? Switch to picture mode'}
           </Text>
-          <ChevronRight color={colors.white} size={18} />
+          <AppIcon name="chevronRight" color={colors.white} size={18} />
         </Pressable>
       </ScrollView>
 
       <View style={styles.footer} pointerEvents="box-none">
         <PrimaryButton
-          title="DONE, NEXT →"
+          title="Done, next →"
           onPress={onDone}
           loading={saving}
           style={styles.doneButton}
@@ -151,7 +152,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 13,
     color: colors.white,
-    textTransform: 'uppercase',
     letterSpacing: 0.2,
     textAlign: 'center',
   },
@@ -175,14 +175,12 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 11,
     color: colors.text.onBlueMuted,
-    textTransform: 'uppercase',
     marginBottom: spacing.xs,
   },
   lessonTitle: {
     fontFamily: fontFamilies.bold,
     fontSize: 28,
     color: colors.white,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
   },
   lessonBody: {

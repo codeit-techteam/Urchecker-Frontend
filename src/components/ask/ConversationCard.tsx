@@ -59,12 +59,12 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.regular,
     fontSize: 12,
     lineHeight: 16,
-    color: colors.text.secondary,
+    color: colors.icon.inactive,
     marginTop: 2,
   },
   badge: {
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 6,
     borderRadius: radius.pill,
     borderWidth: 1.5,
     borderColor: colors.brand.electric,
@@ -74,6 +74,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 10,
     color: colors.brand.electric,
-    letterSpacing: 0.3,
+    letterSpacing: 0.4,
   },
 });

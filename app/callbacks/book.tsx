@@ -109,7 +109,7 @@ export default function CallbackBookScreen() {
           contentContainerStyle={styles.scroll}
           showsVerticalScrollIndicator={false}
         >
-          <BlueStackHeader title="Talk to an engineer" />
+          <BlueStackHeader title="Talk to an engineer" fallbackHref="/(tabs)/ask" />
           <CallbackConfirmation
             booking={booked}
             onBackToAsk={() => {
@@ -142,23 +142,23 @@ export default function CallbackBookScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <BlueStackHeader title="Talk to an engineer" />
+        <BlueStackHeader title="Talk to an engineer" fallbackHref="/(tabs)/ask" />
         <View style={styles.intro}>
           <MrCheckerCharacter expression="greeting" size={88} framed />
           <SpeechBubble
-            text="MY ENGINEERS CALL BACK WITHIN 24 HOURS. TELL ME WHAT IT'S ABOUT."
+            text="My engineers call back within 24 hours. Tell me what it's about."
             tail="left"
             style={styles.bubble}
           />
         </View>
 
         <WhiteCard style={styles.card} bordered>
-          <Text style={styles.label}>TOPIC</Text>
+          <Text style={styles.label}>Topic</Text>
           <EngineerTopicSelector value={topic} onChange={setTopic} />
         </WhiteCard>
 
         <WhiteCard style={styles.card} bordered>
-          <Text style={styles.label}>YOUR QUESTION</Text>
+          <Text style={styles.label}>Your question</Text>
           <CallbackQuestionInput
             value={question}
             onChange={setQuestion}
@@ -169,7 +169,7 @@ export default function CallbackBookScreen() {
         </WhiteCard>
 
         <WhiteCard style={styles.card} bordered>
-          <Text style={styles.label}>WHEN SHOULD WE CALL?</Text>
+          <Text style={styles.label}>When should we call?</Text>
           <CallbackTimeSelector
             slots={availableSlots}
             selectedId={selectedSlotId}
@@ -215,7 +215,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 12,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
     marginBottom: spacing.md,
     letterSpacing: 0.6,
   },

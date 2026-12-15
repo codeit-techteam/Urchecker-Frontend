@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Check, Construction, Home, Pencil, Plus, X } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { BlueStackHeader } from '@/components/common/BlueStackHeader';
 import { WhiteCard } from '@/components/cards/WhiteCard';
@@ -35,6 +35,8 @@ export default function BuildingsScreen() {
   const buildings = useBuildingStore((s) => s.buildings);
   const setActiveBuilding = useBuildingStore((s) => s.setActiveBuilding);
   const updateBuilding = useBuildingStore((s) => s.updateBuilding);
+  const setStage = useBuildingStore((s) => s.setStage);
+  const activeBuildingId = useBuildingStore((s) => s.activeBuildingId);
   const requests = useRequestStore((s) => s.requests);
   const [stageTarget, setStageTarget] = useState<Building | null>(null);
 
@@ -56,12 +58,15 @@ export default function BuildingsScreen() {
       // Keep historical requests; only refresh stage-linked progress display.
       completedChecks: stageTarget.buildingStage === stage ? stageTarget.completedChecks : [],
     });
+    if (stageTarget.id === activeBuildingId) {
+      setStage(stage);
+    }
     setStageTarget(null);
   };
 
   return (
     <BlueScreen>
-      <BlueStackHeader title={t.buildings.title} badge={badge} />
+      <BlueStackHeader title={t.buildings.title} badge={badge} fallbackHref="/(tabs)/profile" />
 
       <View style={styles.intro}>
         <MrCheckerCharacter expression="explaining" size={72} framed />
@@ -72,16 +77,18 @@ export default function BuildingsScreen() {
         const totalChecks = CHECKS_BY_STAGE[b.buildingStage] ?? 4;
         const learned = Math.min(b.completedChecks.length, totalChecks);
         const percent = Math.round((learned / totalChecks) * 100);
-        const requestCount = requestsByCity.get(b.city.trim().toLowerCase()) ?? 0;
+        const requestCount = b.city.trim()
+          ? requestsByCity.get(b.city.trim().toLowerCase()) ?? 0
+          : requests.length;
 
         return (
           <WhiteCard key={b.id} style={styles.card}>
             <View style={styles.cardTop}>
               <View style={styles.iconBox}>
                 {b.buildingStage === 'buying' ? (
-                  <Home size={20} color={colors.brand.electric} />
+                  <AppIcon name="homeType" size={20} color={colors.brand.electric} />
                 ) : (
-                  <Construction size={20} color={colors.brand.electric} />
+                  <AppIcon name="constructionSite" size={20} color={colors.brand.electric} />
                 )}
               </View>
               <View style={styles.cardBody}>
@@ -111,15 +118,16 @@ export default function BuildingsScreen() {
 
             <View style={styles.cardFooter}>
               <Pressable style={styles.footerAction} onPress={() => setStageTarget(b)}>
-                <Pencil size={14} color={colors.brand.electric} />
+                <AppIcon name="pencil" size={14} color={colors.brand.electric} />
                 <Text style={styles.footerText}>{t.buildings.changeStage}</Text>
               </Pressable>
               <Pressable
                 onPress={() =>
-                  router.push({
-                    pathname: '/(tabs)/requests',
-                    params: { city: b.city },
-                  })
+                  router.push(
+                    b.city.trim()
+                      ? { pathname: '/(tabs)/requests', params: { city: b.city } }
+                      : '/(tabs)/requests',
+                  )
                 }
               >
                 <Text style={styles.requests}>
@@ -132,7 +140,7 @@ export default function BuildingsScreen() {
       })}
 
       <Pressable style={styles.addBtn} onPress={() => router.push('/buildings/add')}>
-        <Plus size={18} color={colors.white} />
+        <AppIcon name="plus" size={18} color={colors.white} />
         <Text style={styles.addText}>{t.buildings.addBuilding}</Text>
       </Pressable>
       <Text style={styles.addNote}>{t.buildings.addNote}</Text>
@@ -148,7 +156,7 @@ export default function BuildingsScreen() {
             <View style={styles.sheetHead}>
               <Text style={styles.sheetTitle}>{t.buildings.changeStage}</Text>
               <Pressable onPress={() => setStageTarget(null)} hitSlop={12}>
-                <X size={22} color={colors.text.secondary} />
+                <AppIcon name="close" size={22} color={colors.text.secondary} />
               </Pressable>
             </View>
             <Text style={styles.sheetHint}>
@@ -165,7 +173,7 @@ export default function BuildingsScreen() {
                   <Text style={[styles.stageRowText, selected && styles.stageRowTextOn]}>
                     {BUILDING_STAGE_LABELS[stage]}
                   </Text>
-                  {selected ? <Check size={18} color={colors.brand.electric} /> : null}
+                  {selected ? <AppIcon name="check" size={18} color={colors.brand.electric} /> : null}
                 </Pressable>
               );
             })}
@@ -216,7 +224,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 10,
     color: colors.white,
-    textTransform: 'uppercase',
   },
   showHome: {
     borderWidth: 1.5,
@@ -229,7 +236,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 9,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
   },
   progressHead: {
     flexDirection: 'row',
@@ -266,7 +272,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 12,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
   },
   requests: {
     fontFamily: fontFamilies.semibold,
@@ -289,7 +294,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 13,
     color: colors.white,
-    textTransform: 'uppercase',
   },
   addNote: {
     fontFamily: fontFamilies.regular,
@@ -320,7 +324,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 16,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
   },
   sheetHint: {
     fontFamily: fontFamilies.regular,

@@ -45,13 +45,13 @@ export default function VerifyReportScreen() {
   return (
     <BlueScreen contentStyle={styles.content}>
       <UrCheckerLogo style={styles.logo} />
-      <Text style={styles.eyebrow}>VERIFY YOUR REPORT</Text>
-      <Text style={styles.heading}>DONE THE TEST? DO YOU KNOW WHAT IT SAYS?</Text>
+      <Text style={styles.eyebrow}>Verify your report</Text>
+      <Text style={styles.heading}>Done the test? Do you know what it says?</Text>
 
       <ReportPreviewCard sample={sample} style={styles.compareCard} />
 
       <MrCheckerMessage
-        message="MOST REPORTS ARE TOO TECHNICAL. LET AN INDEPENDENT EXPERT VERIFY YOURS."
+        message="Most reports are too technical. Let an independent expert verify yours."
         expression="explaining"
         characterSize={84}
         style={styles.message}
@@ -65,7 +65,7 @@ export default function VerifyReportScreen() {
       />
 
       <PrimaryButton
-        title="VERIFY MY REPORT →"
+        title="Verify my report →"
         style={styles.cta}
         onPress={() => void onVerify()}
       />
@@ -81,7 +81,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: 'rgba(255,255,255,0.92)',
     letterSpacing: 0.5,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
   },
   heading: {
@@ -89,7 +88,6 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 32,
     color: colors.white,
-    textTransform: 'uppercase',
     marginBottom: spacing.xl,
   },
   compareCard: { marginBottom: spacing.xl },

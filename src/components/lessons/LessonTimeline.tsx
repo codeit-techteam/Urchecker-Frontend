@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { Check, Play } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { LessonCard } from './LessonCard';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 import type { Lesson } from '@/types/lesson';
@@ -49,9 +49,9 @@ export function LessonTimeline({
                 ]}
               >
                 {isDone ? (
-                  <Check color={colors.white} size={13} strokeWidth={3} />
+                  <AppIcon name="check" color={colors.white} size={13} strokeWidth={2.6} />
                 ) : isActive ? (
-                  <Play color={colors.brand.electric} size={13} fill={colors.brand.electric} />
+                  <AppIcon name="play" color={colors.brand.electric} size={13} filled />
                 ) : (
                   <Text style={styles.nodeNum}>{lesson.episodeNumber}</Text>
                 )}

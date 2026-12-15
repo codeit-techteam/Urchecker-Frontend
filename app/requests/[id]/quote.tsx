@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, Mail } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { WhiteCard } from '@/components/cards/WhiteCard';
@@ -9,8 +9,10 @@ import { MrCheckerMessage } from '@/components/mr-checker/MrCheckerMessage';
 import { QuoteAcceptanceDialog } from '@/components/quote/QuoteAcceptanceDialog';
 import { useRequestStore } from '@/store';
 import { quoteService } from '@/services/quote/quote.service';
+import { ENV } from '@/constants/config';
 import { formatCurrencyINR } from '@/utils/format';
 import { formatQuoteValidUntil } from '@/utils/requestUi';
+import { goBackOrReplace } from '@/utils/navigation';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 export default function RequestQuoteScreen() {
@@ -25,11 +27,14 @@ export default function RequestQuoteScreen() {
   const quote = useMemo(() => {
     if (!request) return null;
     if (request.quote) return request.quote;
-    return quoteService.buildQuoteForRequest(request);
+    if (ENV.useMockApi) {
+      return quoteService.buildQuoteForRequest(request);
+    }
+    return null;
   }, [request]);
 
   useEffect(() => {
-    if (request && !request.quote && quote && id) {
+    if (request && !request.quote && quote && id && ENV.useMockApi) {
       attachQuote(id, quote);
     }
     // Attach generated quote once when opening a request that has none yet.
@@ -47,11 +52,20 @@ export default function RequestQuoteScreen() {
     }
   };
 
-  if (!request || !quote) {
+  if (!request) {
     return (
       <BlueScreen>
         <Text style={styles.missing}>Request not found.</Text>
-        <PrimaryButton title="Back" onPress={() => router.back()} />
+        <PrimaryButton title="Back" onPress={() => goBackOrReplace(router, '/(tabs)/requests')} />
+      </BlueScreen>
+    );
+  }
+
+  if (!quote) {
+    return (
+      <BlueScreen>
+        <Text style={styles.missing}>Your quote is not ready yet. We will notify you when it is sent.</Text>
+        <PrimaryButton title="Back to request" onPress={() => router.replace(`/requests/${request.id}`)} />
       </BlueScreen>
     );
   }
@@ -62,26 +76,31 @@ export default function RequestQuoteScreen() {
   return (
     <BlueScreen contentStyle={styles.content}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn}>
-          <ChevronLeft color={colors.white} size={22} />
+        <Pressable onPress={() => goBackOrReplace(router, id ? `/requests/${id}` : '/(tabs)/requests')} style={styles.backBtn}>
+          <AppIcon name="chevronLeft" color={colors.white} size={22} />
         </Pressable>
         <Text style={styles.headerId}>{quote.id}</Text>
         <View style={styles.validPill}>
-          <Text style={styles.validText}>VALID TILL {formatQuoteValidUntil(quote.validUntil)}</Text>
+          <Text style={styles.validText}>Valid till {formatQuoteValidUntil(quote.validUntil)}</Text>
         </View>
       </View>
 
-      <Text style={styles.title}>MR. CHECKER&apos;S QUOTE</Text>
+      <Text style={styles.title}>Mr. Checker&apos;s quote</Text>
+      {ENV.useMockApi ? (
+        <Text style={styles.mockNote}>
+          Development sample quote — not a live commercial offer.
+        </Text>
+      ) : null}
 
       <MrCheckerMessage
-        message="NO SURPRISES! EVERYTHING IS INCLUDED IN ONE QUOTE."
+        message="No surprises! Everything is included in one quote."
         expression="explaining"
         characterSize={78}
         style={styles.mascot}
       />
 
       <WhiteCard bordered style={styles.card}>
-        <Text style={styles.breakdownTitle}>BREAKDOWN</Text>
+        <Text style={styles.breakdownTitle}>Breakdown</Text>
         {quote.items.map((item) => (
           <View key={item.id} style={styles.lineRow}>
             <Text style={styles.lineLabel}>{item.label}</Text>
@@ -95,13 +114,13 @@ export default function RequestQuoteScreen() {
           <Text style={styles.subtotalAmount}>{formatCurrencyINR(quote.gstAmount)}</Text>
         </View>
         <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>TOTAL</Text>
+          <Text style={styles.totalLabel}>Total</Text>
           <Text style={styles.totalAmount}>{formatCurrencyINR(quote.total)}</Text>
         </View>
       </WhiteCard>
 
       <View style={styles.emailNote}>
-        <Mail color={colors.white} size={16} />
+        <AppIcon name="mail" color={colors.white} size={16} />
         <Text style={styles.emailNoteText}>
           {quote.emailSent
             ? 'A copy of this quote was sent to your email.'
@@ -111,13 +130,13 @@ export default function RequestQuoteScreen() {
 
       <View style={styles.actions}>
         <PrimaryButton
-          title="ASK A QUESTION"
+          title="Ask a question"
           variant="outline"
           style={styles.action}
           onPress={() => router.push('/(tabs)/ask')}
         />
         <PrimaryButton
-          title={alreadyAccepted ? 'ACCEPTED' : 'ACCEPT QUOTE'}
+          title={alreadyAccepted ? 'Accepted' : 'Accept quote'}
           style={styles.action}
           disabled={alreadyAccepted}
           onPress={() => setConfirmOpen(true)}
@@ -175,11 +194,16 @@ const styles = StyleSheet.create({
     color: colors.brand.electric,
     textAlign: 'center',
   },
+  mockNote: {
+    fontFamily: fontFamilies.medium,
+    fontSize: 12,
+    color: colors.brand.yellow,
+    marginBottom: spacing.md,
+  },
   title: {
     fontFamily: fontFamilies.bold,
     fontSize: 22,
     color: colors.white,
-    textTransform: 'uppercase',
     marginBottom: spacing.md,
   },
   mascot: {
@@ -194,7 +218,6 @@ const styles = StyleSheet.create({
     color: colors.brand.electric,
     letterSpacing: 0.4,
     marginBottom: spacing.md,
-    textTransform: 'uppercase',
   },
   lineRow: {
     flexDirection: 'row',
@@ -245,7 +268,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 18,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
   },
   totalAmount: {
     fontFamily: fontFamilies.extraBold,

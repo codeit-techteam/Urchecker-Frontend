@@ -17,8 +17,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.urchecker.app",
       "infoPlist": {
-        "NSCameraUsageDescription": "UrChecker needs camera access to capture property problem photos and videos.",
-        "NSPhotoLibraryUsageDescription": "UrChecker needs photo library access to upload property images and videos.",
+        "NSCameraUsageDescription": "UrChecker needs camera access to capture property photos and report pictures.",
+        "NSPhotoLibraryUsageDescription": "UrChecker needs photo library access to upload property images and report photos.",
         "NSMicrophoneUsageDescription": "UrChecker needs microphone access to record property problem videos.",
         "NSLocationWhenInUseUsageDescription": "UrChecker needs your location to set property addresses and book nearby experts."
       }

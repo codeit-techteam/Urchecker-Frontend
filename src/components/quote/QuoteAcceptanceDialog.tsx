@@ -25,7 +25,7 @@ export function QuoteAcceptanceDialog({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.overlay} onPress={onCancel}>
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
-          <Text style={styles.title}>ACCEPT THIS QUOTE?</Text>
+          <Text style={styles.title}>Accept this quote?</Text>
           <Text style={styles.body}>
             Are you sure you want to accept this quote? Our team will call you to fix the visit
             date.
@@ -44,13 +44,13 @@ export function QuoteAcceptanceDialog({
           </Text>
           <View style={styles.actions}>
             <PrimaryButton
-              title="CANCEL"
+              title="Cancel"
               variant="blue"
               onPress={onCancel}
               style={styles.btn}
             />
             <PrimaryButton
-              title="CONFIRM"
+              title="Confirm"
               onPress={onConfirm}
               loading={loading}
               style={styles.btn}
@@ -81,7 +81,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 18,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
   },
   body: {
     fontFamily: fontFamilies.medium,

@@ -47,7 +47,7 @@ export const MOCK_SEED_CONVERSATIONS: Conversation[] = [
         text: 'Yes. Even for 2 storeys, the soil decides how deep the footings go. The test takes 2–3 days.',
         createdAt: '2026-12-10T10:01:05.000Z',
         videoCard: {
-          title: 'WATCH: SOIL TEST',
+          title: 'Watch: soil test',
           durationLabel: '0:20',
           lessonId: 'plot-ep01',
         },
@@ -80,12 +80,12 @@ export const MOCK_SEED_CONVERSATIONS: Conversation[] = [
         suggestedActions: [
           {
             id: 'talk_engineer',
-            label: 'TALK TO AN ENGINEER',
+            label: 'Talk to an engineer',
             type: 'talk_to_engineer',
           },
           {
             id: 'get_check',
-            label: 'GET A CHECK DONE',
+            label: 'Get a check done',
             type: 'get_check_done',
           },
         ],
@@ -100,7 +100,7 @@ export const MOCK_SEED_CALLBACKS: CallbackBooking[] = [
     id: 'cb_demo_1',
     referenceId: 'URC-DEMO0001',
     customerId: 'user_demo',
-    topic: 'CRACKS',
+    topic: 'Cracks',
     topicLabel: 'Cracks',
     question: 'Diagonal crack near balcony door',
     slot: 'Tomorrow · 10–12 AM',

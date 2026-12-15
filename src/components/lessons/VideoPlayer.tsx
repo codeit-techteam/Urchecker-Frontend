@@ -9,13 +9,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import {
-  Captions,
-  Maximize2,
-  Minimize2,
-  Pause,
-  Play,
-} from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { MrCheckerCharacter } from '@/components/mr-checker/MrCheckerCharacter';
 import { useSettingsStore } from '@/store';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
@@ -32,8 +26,8 @@ type Props = {
 
 /** Portrait stage matching the approved Screen 06 wireframe (near 4:5). */
 const STAGE_ASPECT = 4 / 5;
-/** Greeting art is taller than wide (~1.55). */
-const CHARACTER_ASPECT = 1.55;
+/** Explaining art aspect (height / width) after the approved crop. */
+const CHARACTER_ASPECT = 280 / 184;
 
 function formatClock(sec: number) {
   const clamped = Math.max(0, Math.floor(sec));
@@ -159,7 +153,7 @@ export function VideoPlayer({
       onLayout={isFullscreen ? undefined : onStageLayout}
     >
       <MrCheckerCharacter
-        expression="greeting"
+        expression="explaining"
         size={
           isFullscreen
             ? Math.min(characterSize * 1.15, windowHeight * 0.42)
@@ -190,9 +184,9 @@ export function VideoPlayer({
           hitSlop={6}
         >
           {playing ? (
-            <Pause color={colors.brand.navy} size={16} fill={colors.brand.navy} />
+            <AppIcon name="pause" color={colors.brand.navy} size={16} filled />
           ) : (
-            <Play color={colors.brand.navy} size={16} fill={colors.brand.navy} />
+            <AppIcon name="play" color={colors.brand.navy} size={16} filled />
           )}
         </Pressable>
 
@@ -225,7 +219,8 @@ export function VideoPlayer({
           accessibilityRole="button"
           accessibilityLabel="Toggle captions"
         >
-          <Captions
+          <AppIcon
+            name="captions"
             color={showCaptions ? colors.white : 'rgba(255,255,255,0.45)'}
             size={18}
           />
@@ -238,9 +233,9 @@ export function VideoPlayer({
           accessibilityLabel={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
         >
           {isFullscreen ? (
-            <Minimize2 color={colors.white} size={18} />
+            <AppIcon name="minimize" color={colors.white} size={18} />
           ) : (
-            <Maximize2 color={colors.white} size={18} />
+            <AppIcon name="maximize" color={colors.white} size={18} />
           )}
         </Pressable>
       </View>

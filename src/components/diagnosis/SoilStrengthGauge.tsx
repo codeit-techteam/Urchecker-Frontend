@@ -21,7 +21,7 @@ const NEEDLE_BY_LEVEL: Record<SoilStrengthLevel, number> = {
 export function SoilStrengthGauge({
   level = 'OK',
   caption = 'Safe for a 2-storey house. No extra depth needed.',
-  title = 'HOW WE EXPLAIN RESULTS',
+  title = 'How we explain results',
   showIllustrativeNote = true,
 }: Props) {
   const size = 220;
@@ -61,7 +61,7 @@ export function SoilStrengthGauge({
     <View style={styles.wrap}>
       <Text style={styles.label}>{title}</Text>
       <View style={styles.gaugeBox}>
-        <Svg width={size} height={size * 0.55} viewBox={`0 0 ${size} ${size * 0.58}`}>
+        <Svg width={size} height={size * 0.62} viewBox={`0 0 ${size} ${size * 0.64}`} preserveAspectRatio="xMidYMid meet">
           {arcs}
           <Line
             x1={cx}
@@ -75,9 +75,9 @@ export function SoilStrengthGauge({
           <Circle cx={cx} cy={cy} r={6} fill={colors.brand.navy} />
         </Svg>
         <View style={styles.segmentLabels}>
-          <Text style={[styles.seg, level === 'LOW' && styles.segActive]}>LOW</Text>
+          <Text style={[styles.seg, level === 'LOW' && styles.segActive]}>Low</Text>
           <Text style={[styles.seg, level === 'OK' && styles.segActive]}>OK</Text>
-          <Text style={[styles.seg, level === 'STRONG' && styles.segActive]}>STRONG</Text>
+          <Text style={[styles.seg, level === 'STRONG' && styles.segActive]}>Strong</Text>
         </View>
       </View>
       <Text style={styles.caption}>{caption}</Text>
@@ -96,7 +96,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.brand.electric,
     letterSpacing: 0.4,
-    textTransform: 'uppercase',
     marginBottom: spacing.md,
   },
   gaugeBox: {
@@ -113,7 +112,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 11,
     color: colors.text.secondary,
-    textTransform: 'uppercase',
   },
   segActive: {
     color: colors.brand.navy,

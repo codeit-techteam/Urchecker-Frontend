@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle } from 'react-native';
-import { ChevronDown } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import type { ReportSampleExplanation } from '@/types/report';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
@@ -22,7 +22,7 @@ export function ReportPreviewCard({ sample, style }: Props) {
         <Text style={styles.techValue}>{sample.technicalValue}</Text>
       </View>
       <View style={styles.arrowRow}>
-        <ChevronDown color={colors.brand.electric} size={22} strokeWidth={2.5} />
+        <AppIcon name="chevronDown" color={colors.brand.electric} size={22} strokeWidth={2.4} />
       </View>
       <View style={styles.plainBox}>
         <Text style={styles.plainLabel}>{sample.plainLabel}</Text>
@@ -47,7 +47,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.brand.electric,
     letterSpacing: 0.4,
-    textTransform: 'uppercase',
     marginBottom: 6,
   },
   techValue: {
@@ -67,7 +66,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.brand.electric,
     letterSpacing: 0.4,
-    textTransform: 'uppercase',
     marginBottom: 6,
   },
   plainValue: {

@@ -8,7 +8,7 @@ import { colors, fontFamilies, spacing } from '@/theme';
 export default function PrivacyScreen() {
   return (
     <BlueScreen>
-      <BlueStackHeader title="Privacy Policy" />
+      <BlueStackHeader title="Privacy Policy" fallbackHref="/(tabs)/profile" />
       <WhiteCard style={styles.card}>
         <Text style={styles.body}>
           We use your mobile number, building details and uploaded reports only to deliver checks,

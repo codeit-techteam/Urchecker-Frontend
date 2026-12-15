@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Sparkles } from 'lucide-react-native';
+import { MrCheckerCharacter } from '@/components/mr-checker/MrCheckerCharacter';
 import { Card } from './Card';
 import { AppText } from '@/components/common/Text';
 import { Button } from '@/components/buttons/Button';
@@ -23,7 +23,7 @@ export function MrCheckerCard({
     <Card style={styles.card} padded>
       <View style={styles.row}>
         <View style={styles.avatar}>
-          <Sparkles size={28} color={colors.primary[500]} />
+          <MrCheckerCharacter expression="explaining" size={48} avatar />
         </View>
         <View style={styles.content}>
           <AppText variant="caption" style={styles.eyebrow}>

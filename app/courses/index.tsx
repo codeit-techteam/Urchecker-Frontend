@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { BlueStackHeader } from '@/components/common/BlueStackHeader';
 import { CourseCard } from '@/components/courses/CourseCard';
@@ -19,6 +20,7 @@ import { spacing } from '@/theme';
 
 export default function CourseListScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { categoryId } = useLocalSearchParams<{ categoryId?: string }>();
   const selectedFilter = useUniversityStore((s) => s.selectedFilter);
   const setSelectedFilter = useUniversityStore((s) => s.setSelectedFilter);
@@ -58,7 +60,13 @@ export default function CourseListScreen() {
 
   return (
     <View style={styles.root}>
-      <BlueScreen edges={['top']} contentStyle={styles.scroll}>
+      <BlueScreen
+        edges={['top']}
+        contentStyle={[
+          styles.scroll,
+          { paddingBottom: 96 + Math.max(insets.bottom, 8) },
+        ]}
+      >
         <BlueStackHeader
           title={title}
           badge={`${courses.length} course${courses.length === 1 ? '' : 's'}`}
@@ -69,7 +77,7 @@ export default function CourseListScreen() {
         />
 
         <MrCheckerSpeechBubble
-          text="Pick a course. Each lesson takes 3 to 6 minutes."
+          text="PICK A COURSE. EACH LESSON TAKES 3 TO 6 MINUTES."
           expression="greeting"
           size={72}
           style={styles.intro}
@@ -102,14 +110,14 @@ export default function CourseListScreen() {
           })}
         </View>
       </BlueScreen>
-      <UniversityTabBar active="university" />
+      <UniversityTabBar />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  scroll: { paddingBottom: spacing['4xl'] },
+  scroll: {},
   intro: { marginBottom: spacing.lg },
   list: { marginTop: spacing.md, paddingBottom: spacing['2xl'] },
 });

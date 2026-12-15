@@ -11,6 +11,14 @@ import { MrCheckerMessage } from '@/components/mr-checker/MrCheckerMessage';
 import { YellowHighlight } from '@/components/speech-bubbles/YellowHighlight';
 import { useAuthStore, useRequestStore } from '@/store';
 import { isActiveRequest } from '@/utils/requestUi';
+import type { ServiceRequest } from '@/types';
+
+function requestPlace(request: ServiceRequest): string {
+  const area = request.area.trim();
+  const city = request.city.trim();
+  if (!area || area.toLowerCase() === city.toLowerCase()) return city;
+  return `${area}, ${city}`;
+}
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 type TabKey = 'active' | 'completed';
@@ -20,16 +28,23 @@ export default function RequestsTabScreen() {
   const { city: cityFilter } = useLocalSearchParams<{ city?: string }>();
   const requests = useRequestStore((s) => s.requests);
   const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [tab, setTab] = useState<TabKey>('active');
 
   const scopedRequests = useMemo(() => {
-    if (!cityFilter) return requests;
+    let list = requests;
+    // Signed-in accounts only see requests tied to their mobile number.
+    if (isAuthenticated && user?.phone) {
+      const phone = user.phone.replace(/\D/g, '').slice(-10);
+      list = list.filter((r) => r.mobile.replace(/\D/g, '').slice(-10) === phone);
+    }
+    if (!cityFilter) return list;
     const needle = String(cityFilter).trim().toLowerCase();
-    return requests.filter((r) => r.city.trim().toLowerCase() === needle);
-  }, [requests, cityFilter]);
+    return list.filter((r) => r.city.trim().toLowerCase() === needle);
+  }, [requests, cityFilter, isAuthenticated, user?.phone]);
 
-  const firstName = (user?.name || scopedRequests[0]?.fullName || 'there').split(' ')[0];
-  const quoteReady = scopedRequests.find((r) => r.status === 'quote_sent' && r.quote);
+  const firstName = (isAuthenticated && user?.name ? user.name : 'there').split(' ')[0];
+  const quoteReady = scopedRequests.find((r) => r.status === 'quote_sent' && Boolean(r.quote));
 
   const { active, completed } = useMemo(() => {
     const sorted = [...scopedRequests].sort(
@@ -45,7 +60,7 @@ export default function RequestsTabScreen() {
 
   const list = tab === 'active' ? active : completed;
 
-  if (!requests.length) {
+  if (!scopedRequests.length && !cityFilter) {
     return (
       <BlueScreen contentStyle={styles.content} edges={['top']}>
         <UrCheckerLogo style={styles.logo} />
@@ -59,13 +74,13 @@ export default function RequestsTabScreen() {
       <BlueScreen contentStyle={styles.content} edges={['top']}>
         <UrCheckerLogo style={styles.logo} />
         <MrCheckerMessage
-          message={`NO REQUESTS FOR ${String(cityFilter).toUpperCase()} YET.`}
-          expression="thinking"
+          message={`No requests for ${String(cityFilter)} yet.`}
+          expression="greeting"
           characterSize={84}
           style={styles.mascot}
         />
         <PrimaryButton
-          title="SHOW ALL REQUESTS"
+          title="Show all requests"
           onPress={() => router.replace('/(tabs)/requests')}
         />
       </BlueScreen>
@@ -73,8 +88,8 @@ export default function RequestsTabScreen() {
   }
 
   const updatesCopy = quoteReady
-    ? `WELCOME BACK, ${firstName.toUpperCase()}! YOU'VE GOT ONE UPDATE.`
-    : `WELCOME BACK, ${firstName.toUpperCase()}! HERE ARE YOUR REQUESTS.`;
+    ? `Welcome back, ${firstName}! You've got one update.`
+    : `Welcome back, ${firstName}! Here are your requests.`;
 
   return (
     <BlueScreen contentStyle={styles.content} edges={['top']}>
@@ -88,16 +103,16 @@ export default function RequestsTabScreen() {
 
       {quoteReady ? (
         <WhiteCard bordered style={styles.quoteBanner}>
-          <YellowHighlight text="NEW!" style={styles.newSticker} />
+          <YellowHighlight text="New!" style={styles.newSticker} />
           <View style={styles.quoteRow}>
             <View style={styles.quoteCopy}>
-              <Text style={styles.quoteTitle}>MR. CHECKER&apos;S QUOTE IS READY</Text>
+              <Text style={styles.quoteTitle}>Mr. Checker&apos;s quote is ready</Text>
               <Text style={styles.quoteMeta}>
-                {quoteReady.id} · {quoteReady.area}, {quoteReady.city}
+                {quoteReady.id} · {requestPlace(quoteReady)}
               </Text>
             </View>
             <PrimaryButton
-              title="VIEW QUOTE"
+              title="View quote"
               variant="blue"
               onPress={() => router.push(`/requests/${quoteReady.id}/quote`)}
               style={styles.quoteBtn}
@@ -112,7 +127,7 @@ export default function RequestsTabScreen() {
           style={[styles.tabBtn, tab === 'active' && styles.tabBtnActive]}
         >
           <Text style={[styles.tabText, tab === 'active' && styles.tabTextActive]}>
-            ACTIVE ({active.length})
+            Active ({active.length})
           </Text>
         </Pressable>
         <Pressable
@@ -120,7 +135,7 @@ export default function RequestsTabScreen() {
           style={[styles.tabBtn, tab === 'completed' && styles.tabBtnActive]}
         >
           <Text style={[styles.tabText, tab === 'completed' && styles.tabTextActive]}>
-            COMPLETED ({completed.length})
+            Completed ({completed.length})
           </Text>
         </Pressable>
       </View>
@@ -176,7 +191,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 15,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
   },
   quoteMeta: {
     fontFamily: fontFamilies.medium,

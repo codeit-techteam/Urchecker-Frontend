@@ -25,7 +25,7 @@ export default function CallbackDetailScreen() {
     return (
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.scroll}>
-          <BlueStackHeader title="Callback details" />
+          <BlueStackHeader title="Callback details" fallbackHref="/(tabs)/ask" />
           <WhiteCard bordered>
             <Text style={styles.missing}>Callback not found.</Text>
           </WhiteCard>
@@ -41,13 +41,13 @@ export default function CallbackDetailScreen() {
 
   const status =
     String(booking.status).toUpperCase() === 'BOOKED' || booking.status === 'booked'
-      ? 'BOOKED'
-      : String(booking.status).toUpperCase();
+      ? 'Booked'
+      : String(booking.status).replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <BlueStackHeader title="Callback details" />
+        <BlueStackHeader title="Callback details" fallbackHref="/(tabs)/ask" />
 
         <View style={styles.badgeRow}>
           <View style={styles.badge}>
@@ -130,7 +130,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 11,
     color: colors.text.secondary,
-    textTransform: 'uppercase',
     marginBottom: 2,
   },
   rowValue: {

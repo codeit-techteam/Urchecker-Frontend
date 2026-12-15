@@ -23,19 +23,19 @@ export type Building = {
 };
 
 export const BUILDING_STAGE_LABELS: Record<BuildingStage, string> = {
-  plot: 'I HAVE A PLOT',
-  planning: 'PLANNING AND DESIGN',
-  construction: 'UNDER CONSTRUCTION',
-  buying: 'BUYING A FLAT OR SPACE',
-  built: 'ALREADY BUILT AND IN USE',
+  plot: 'I have a plot',
+  planning: 'Planning and design',
+  construction: 'Under construction',
+  buying: 'Buying a flat or space',
+  built: 'Already built and in use',
 };
 
 export const BUILDING_STAGE_SHORT: Record<BuildingStage, string> = {
-  plot: 'BEFORE YOU BUILD',
-  planning: 'PLANNING',
-  construction: 'UNDER CONSTRUCTION',
-  buying: 'BUYING',
-  built: 'IN USE',
+  plot: 'Before you build',
+  planning: 'Planning',
+  construction: 'Under construction',
+  buying: 'Buying',
+  built: 'In use',
 };
 
 export const BUILDING_TYPE_LABELS: Record<BuildingType, string> = {

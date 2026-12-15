@@ -25,7 +25,7 @@ export function ChatMessageBubble({ message, onAction }: Props) {
 
   return (
     <View style={[styles.row, user && styles.rowUser]}>
-      {!user ? <MrCheckerCharacter expression="explaining" size={40} /> : null}
+      {!user ? <MrCheckerCharacter expression="explaining" size={36} avatar /> : null}
       <View style={[styles.bubble, user ? styles.bubbleUser : styles.bubbleAi]}>
         {message.attachments?.map((a) =>
           a.type === 'image' && a.uri ? (

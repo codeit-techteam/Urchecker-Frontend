@@ -1,6 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
@@ -10,8 +11,8 @@ import { MrCheckerMessage } from '@/components/mr-checker/MrCheckerMessage';
 import { useRequestStore } from '@/store';
 import { APP_CONFIG } from '@/constants/config';
 import { REQUEST_STATUS_LABELS } from '@/types/request';
-import { formatRequestDateTime } from '@/utils/requestUi';
-import { colors, fontFamilies, spacing } from '@/theme';
+import { displayCheckTitle, formatRequestDateTime } from '@/utils/requestUi';
+import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 const NEXT_STEPS = [
   { step: 1, label: 'Quote by email' },
@@ -33,62 +34,72 @@ export default function RequestConfirmationScreen() {
     );
   }
 
-  const firstName = request.fullName.split(' ')[0]?.toUpperCase() || 'THERE';
+  const firstName = request.fullName.split(' ')[0] || 'there';
 
   return (
-    <BlueScreen contentStyle={styles.content}>
-      <UrCheckerLogo />
-      <YellowHighlight text="WE'RE ON IT!" style={styles.banner} />
-      <MrCheckerMessage
-        message={`THANKS, ${firstName}! YOUR QUOTE COMES IN ${APP_CONFIG.quoteSlaHours} HRS.`}
-        expression="celebration"
-        characterSize={110}
-        layout="column"
-        style={styles.mascot}
-      />
+    <BlueScreen scroll={false} contentStyle={styles.content}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <UrCheckerLogo style={styles.logo} />
 
-      <WhiteCard bordered style={styles.summary}>
-        <View style={styles.summaryTop}>
-          <Text style={styles.requestId}>{request.id}</Text>
-          <View style={styles.statusPill}>
-            <Text style={styles.statusText}>{REQUEST_STATUS_LABELS[request.status]}</Text>
-          </View>
+        <View style={styles.hero}>
+          <YellowHighlight text="We're on it!" rotate={false} style={styles.banner} />
+          <MrCheckerMessage
+            message={`Thanks, ${firstName}! Your quote comes in ${APP_CONFIG.quoteSlaHours} hrs.`}
+            expression="celebration"
+            characterSize={128}
+            layout="column"
+            style={styles.mascot}
+          />
         </View>
-        <Text style={styles.checkTitle}>{request.checkTitle}</Text>
-        <Text style={styles.address}>
-          {request.address}, {request.city}
-        </Text>
-        <View style={styles.divider} />
-        <View style={styles.summaryBottom}>
-          <Text style={styles.meta}>{formatRequestDateTime(request.createdAt)}</Text>
-          <Text style={styles.emailPending}>Email notification pending</Text>
-        </View>
-      </WhiteCard>
 
-      <Text style={styles.timelineTitle}>WHAT HAPPENS NEXT</Text>
-      <View style={styles.timeline}>
-        {NEXT_STEPS.map((item, index) => (
-          <View key={item.step} style={styles.timelineItem}>
-            <View style={styles.timelineCircle}>
-              <Text style={styles.timelineNum}>{item.step}</Text>
+        <WhiteCard bordered style={styles.summary}>
+          <View style={styles.summaryTop}>
+            <Text style={styles.requestId}>{request.id}</Text>
+            <View style={styles.statusPill}>
+              <Text style={styles.statusText}>{REQUEST_STATUS_LABELS[request.status]}</Text>
             </View>
-            <Text style={styles.timelineLabel}>{item.label}</Text>
-            {index < NEXT_STEPS.length - 1 ? <View style={styles.timelineDash} /> : null}
           </View>
-        ))}
-      </View>
+          <Text style={styles.checkTitle}>{displayCheckTitle(request.checkTitle)}</Text>
+          <View style={styles.addressRow}>
+            <AppIcon name="mapPin" color={colors.brand.electric} size={16} />
+            <Text style={styles.address}>
+              {request.address}, {request.city}
+            </Text>
+          </View>
+          <View style={styles.divider} />
+          <View style={styles.summaryBottom}>
+            <Text style={styles.meta}>{formatRequestDateTime(request.createdAt)}</Text>
+            <Text style={styles.emailPending}>Email notification pending</Text>
+          </View>
+        </WhiteCard>
+
+        <Text style={styles.timelineTitle}>What happens next</Text>
+        <View style={styles.timeline}>
+          <View style={styles.timelineLine} />
+          {NEXT_STEPS.map((item) => (
+            <View key={item.step} style={styles.timelineItem}>
+              <View style={styles.timelineCircle}>
+                <Text style={styles.timelineNum}>{item.step}</Text>
+              </View>
+              <Text style={styles.timelineLabel}>{item.label}</Text>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
 
       <View style={styles.actions}>
         <PrimaryButton
-          title="KEEP LEARNING"
-          variant="outline"
-          onPress={() => router.replace('/(tabs)/university')}
-          style={styles.actionBtn}
+          title="Track request"
+          onPress={() => router.replace(`/requests/${request.id}`)}
         />
         <PrimaryButton
-          title="TRACK REQUEST"
-          onPress={() => router.replace('/(tabs)/requests')}
-          style={styles.actionBtn}
+          title="Keep learning"
+          variant="outline"
+          onPress={() => router.replace('/(tabs)/university')}
         />
       </View>
     </BlueScreen>
@@ -97,20 +108,36 @@ export default function RequestConfirmationScreen() {
 
 const styles = StyleSheet.create({
   content: {
+    flex: 1,
     paddingTop: spacing.md,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
     alignItems: 'center',
+    paddingBottom: spacing.lg,
+  },
+  logo: {
+    alignSelf: 'center',
+    marginBottom: spacing.md,
+  },
+  hero: {
+    width: '100%',
+    alignItems: 'center',
+    marginBottom: spacing.lg,
   },
   banner: {
-    marginTop: spacing.lg,
+    alignSelf: 'center',
     marginBottom: spacing.sm,
   },
   mascot: {
     width: '100%',
-    marginBottom: spacing.lg,
   },
   summary: {
     width: '100%',
     alignSelf: 'stretch',
+    borderRadius: 22,
   },
   summaryTop: {
     flexDirection: 'row',
@@ -122,11 +149,12 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 13,
     color: colors.brand.electric,
+    letterSpacing: 0.3,
   },
   statusPill: {
     backgroundColor: colors.brand.light,
-    borderRadius: 999,
-    paddingHorizontal: spacing.sm,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
   statusText: {
@@ -136,15 +164,22 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   checkTitle: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 18,
+    fontFamily: fontFamilies.extraBold,
+    fontSize: 20,
+    lineHeight: 26,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
-    marginBottom: spacing.xs,
+    marginBottom: spacing.sm,
+  },
+  addressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
   address: {
+    flex: 1,
     fontFamily: fontFamilies.medium,
     fontSize: 14,
+    lineHeight: 20,
     color: colors.text.secondary,
   },
   divider: {
@@ -156,6 +191,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: spacing.sm,
+    flexWrap: 'wrap',
   },
   meta: {
     fontFamily: fontFamilies.medium,
@@ -170,61 +207,56 @@ const styles = StyleSheet.create({
   timelineTitle: {
     alignSelf: 'flex-start',
     fontFamily: fontFamilies.bold,
-    fontSize: 12,
+    fontSize: 13,
     color: colors.white,
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
     marginTop: spacing.xl,
     marginBottom: spacing.md,
-    textTransform: 'uppercase',
   },
   timeline: {
     flexDirection: 'row',
     width: '100%',
     justifyContent: 'space-between',
-    marginBottom: spacing.xl,
+    position: 'relative',
+  },
+  timelineLine: {
+    position: 'absolute',
+    top: 17,
+    left: '16%',
+    right: '16%',
+    height: 2,
+    backgroundColor: 'rgba(255,255,255,0.35)',
   },
   timelineItem: {
     flex: 1,
     alignItems: 'center',
-    position: 'relative',
   },
   timelineCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 1,
   },
   timelineNum: {
     fontFamily: fontFamilies.bold,
     color: colors.brand.electric,
-    fontSize: 14,
+    fontSize: 15,
   },
   timelineLabel: {
-    marginTop: spacing.xs,
+    marginTop: spacing.sm,
     textAlign: 'center',
-    fontFamily: fontFamilies.medium,
-    fontSize: 11,
-    color: colors.text.onBlueMuted,
-  },
-  timelineDash: {
-    position: 'absolute',
-    top: 16,
-    right: -18,
-    width: 36,
-    borderTopWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.text.onBlueMuted,
+    fontFamily: fontFamilies.semibold,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.white,
   },
   actions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
     width: '100%',
-  },
-  actionBtn: {
-    flex: 1,
-    minHeight: 52,
+    gap: spacing.sm,
+    paddingTop: spacing.md,
   },
   missing: {
     color: colors.white,

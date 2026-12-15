@@ -1,6 +1,6 @@
 export const APP_CONFIG = {
   name: 'UrChecker',
-  tagline: 'For any building · plot · home · office · shop · factory',
+  tagline: 'For any checks related to design, building & Construction',
   character: 'Mr. Checker',
   supportEmail: 'support@urchecker.in',
   supportPhone: '+91 99999 99999',

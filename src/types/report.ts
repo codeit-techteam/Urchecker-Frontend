@@ -49,6 +49,8 @@ export type UploadedReportDocument = {
   mimeType?: string;
   size?: number;
   type: MediaAttachment['type'];
+  readable?: boolean;
+  readableReason?: string;
 };
 
 export type MockReportRequestResult = {

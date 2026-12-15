@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Calendar, MessageCircle, Phone, Sparkles } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { WhiteCard } from '@/components/cards/WhiteCard';
@@ -22,7 +22,7 @@ import {
 } from '@/store';
 import { colors, fontFamilies, radius, shadows, spacing } from '@/theme';
 
-const TAB_BAR_HEIGHT = 72;
+const TAB_BAR_HEIGHT = 78;
 
 export default function AskTabScreen() {
   const router = useRouter();
@@ -92,16 +92,19 @@ export default function AskTabScreen() {
       <UrCheckerLogo size="md" style={styles.logo} />
       <Text style={styles.sectionLabel}>ASK</Text>
 
-      <WhiteCard style={styles.heroCard} bordered borderVariant="soft">
+      <WhiteCard style={styles.heroCard} bordered>
         <View style={styles.heroTop}>
           <MrCheckerCharacter expression="greeting" size={56} avatar />
           <View style={styles.heroText}>
             <View style={styles.titleRow}>
-              <Text style={styles.heroTitle} numberOfLines={1}>
-                ASK MR. CHECKER
-              </Text>
+              <Text style={styles.heroTitle}>ASK MR. CHECKER</Text>
               <View style={styles.aiPill}>
-                <Sparkles size={11} color={colors.white} />
+                <AppIcon
+                  name="sparkles"
+                  size={12}
+                  color={colors.white}
+                  strokeWidth={2.4}
+                />
                 <Text style={styles.aiPillText}>AI · 24×7</Text>
               </View>
             </View>
@@ -136,17 +139,38 @@ export default function AskTabScreen() {
       <View style={styles.engineerRow}>
         <EngineerActionCard
           label="Call us"
-          icon={<Phone size={26} color={colors.brand.electric} strokeWidth={2.2} />}
+          icon={
+            <AppIcon
+              name="phone"
+              size={24}
+              color={colors.brand.electric}
+              strokeWidth={2.4}
+            />
+          }
           onPress={() => void contactService.callSupport()}
         />
         <EngineerActionCard
           label="WhatsApp"
-          icon={<MessageCircle size={26} color={colors.brand.electric} strokeWidth={2.2} />}
+          icon={
+            <AppIcon
+              name="whatsapp"
+              size={24}
+              color={colors.brand.electric}
+              strokeWidth={2.4}
+            />
+          }
           onPress={() => void contactService.openWhatsApp()}
         />
         <EngineerActionCard
           label="Book a callback"
-          icon={<Calendar size={26} color={colors.brand.electric} strokeWidth={2.2} />}
+          icon={
+            <AppIcon
+              name="calendar"
+              size={24}
+              color={colors.brand.electric}
+              strokeWidth={2.4}
+            />
+          }
           onPress={() => router.push('/callbacks/book')}
         />
       </View>
@@ -196,10 +220,10 @@ const styles = StyleSheet.create({
   logo: { marginBottom: spacing.sm },
   sectionLabel: {
     fontFamily: fontFamilies.semibold,
-    fontSize: 15,
-    color: colors.text.onBlueMuted,
+    fontSize: 13,
+    color: colors.white,
     marginBottom: spacing.md,
-    letterSpacing: 1,
+    letterSpacing: 1.2,
   },
   heroCard: {
     marginBottom: spacing.xl,
@@ -207,7 +231,7 @@ const styles = StyleSheet.create({
   },
   heroTop: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.md,
     marginBottom: spacing.lg,
   },
@@ -215,36 +239,38 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     justifyContent: 'center',
+    paddingTop: 2,
   },
   titleRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.sm,
   },
   heroTitle: {
     fontFamily: fontFamilies.bold,
-    fontSize: 17,
-    lineHeight: 22,
+    fontSize: 15,
+    lineHeight: 20,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
-    flexShrink: 1,
+    letterSpacing: 0.3,
+    flex: 1,
+    minWidth: 0,
   },
   heroSub: {
     fontFamily: fontFamilies.regular,
     fontSize: 13,
     lineHeight: 18,
-    color: colors.text.secondary,
-    marginTop: 3,
+    color: colors.icon.inactive,
+    marginTop: 4,
   },
   aiPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: radius.pill,
     backgroundColor: colors.brand.electric,
+    flexShrink: 0,
   },
   aiPillText: {
     fontFamily: fontFamilies.semibold,
@@ -258,14 +284,14 @@ const styles = StyleSheet.create({
   },
   blockTitle: {
     fontFamily: fontFamilies.bold,
-    fontSize: 14,
-    letterSpacing: 0.6,
+    fontSize: 13,
+    letterSpacing: 0.8,
     color: colors.white,
-    textTransform: 'uppercase',
     marginBottom: spacing.md,
   },
   engineerRow: {
     flexDirection: 'row',
+    alignItems: 'stretch',
     gap: spacing.sm,
     marginBottom: spacing.xl,
   },

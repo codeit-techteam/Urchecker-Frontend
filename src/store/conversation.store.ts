@@ -3,7 +3,6 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { getSafeStorage } from '@/utils/safeStorage';
 import { aiChatService } from '@/services/ask/ai-chat.service';
 import { MOCK_AI_DISCLAIMER } from '@/services/ask/ai-chat.mock';
-import { MOCK_SEED_CONVERSATIONS } from '@/services/ask/ask.mock';
 import {
   ConversationStatus,
   MessageRole,
@@ -39,10 +38,8 @@ function sortByUpdated(items: Conversation[]): Conversation[] {
 export const useConversationStore = create<ConversationState>()(
   persist(
     (set, get) => {
-      aiChatService.hydrateConversations(MOCK_SEED_CONVERSATIONS);
-
       return {
-        conversations: MOCK_SEED_CONVERSATIONS,
+        conversations: [],
         activeConversationId: null,
         isSending: false,
         isTyping: false,
@@ -88,8 +85,10 @@ export const useConversationStore = create<ConversationState>()(
 
           set({ isSending: true, isTyping: true, sendError: null });
           try {
+            const { useAuthStore } = await import('@/store/auth.store');
             const result = await aiChatService.sendMessage({
               conversationId: get().activeConversationId,
+              customerId: useAuthStore.getState().user?.id ?? 'guest',
               message: trimmed || 'Please review the attached photo.',
               attachments: pending.length ? pending : undefined,
             });

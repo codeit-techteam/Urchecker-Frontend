@@ -3,6 +3,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -11,13 +12,15 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronDown, Mail, MapPin, User } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { UrCheckerLogo } from '@/components/common/UrCheckerLogo';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import { MrCheckerMessage } from '@/components/mr-checker/MrCheckerMessage';
-import { useAuthStore, useRequestStore } from '@/store';
+import { useAuthStore, useBuildingStore, useRequestStore } from '@/store';
+import { checkFromLesson } from '@/utils/checkFromLesson';
+import { BUILDING_TYPE_LABELS } from '@/types/building';
 import { APP_CONFIG } from '@/constants/config';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 import { CHECK_OPTIONS, REQUEST_CITIES, extractAreaFromAddress } from '@/utils/requestUi';
@@ -31,12 +34,18 @@ const TIME_OPTIONS = [
 
 export default function RequestFormScreen() {
   const router = useRouter();
-  const { flow: flowParam } = useLocalSearchParams<{ flow?: string }>();
+  const { flow: flowParam, lessonId } = useLocalSearchParams<{
+    flow?: string;
+    lessonId?: string;
+  }>();
   const draft = useRequestStore((s) => s.draft);
   const setDraft = useRequestStore((s) => s.setDraft);
   const sendDraftOtp = useRequestStore((s) => s.sendDraftOtp);
   const isSubmitting = useRequestStore((s) => s.isSubmitting);
   const user = useAuthStore((s) => s.user);
+  const activeBuilding = useBuildingStore((s) => s.getActiveBuilding());
+  const selectedStage = useBuildingStore((s) => s.selectedStage);
+  const selectedType = useBuildingStore((s) => s.selectedType);
   const [checkPickerOpen, setCheckPickerOpen] = useState(false);
 
   const defaultCheck = useMemo(() => {
@@ -49,8 +58,9 @@ export default function RequestFormScreen() {
     if (draft?.checkType) {
       return CHECK_OPTIONS.find((c) => c.checkType === draft.checkType) ?? CHECK_OPTIONS[0];
     }
-    return CHECK_OPTIONS[0];
-  }, [flowParam, draft?.checkType]);
+    const fromLesson = checkFromLesson(lessonId);
+    return CHECK_OPTIONS.find((c) => c.checkType === fromLesson.checkType) ?? CHECK_OPTIONS[0];
+  }, [flowParam, draft?.checkType, lessonId]);
 
   const {
     control,
@@ -64,9 +74,9 @@ export default function RequestFormScreen() {
       fullName: draft?.fullName || user?.name || '',
       mobile: draft?.mobile || user?.phone || '',
       email: draft?.email || user?.email || '',
-      city: draft?.city || '',
-      address: draft?.address || '',
-      pinCode: draft?.pinCode || '',
+      city: draft?.city || activeBuilding?.city || '',
+      address: draft?.address || activeBuilding?.address || '',
+      pinCode: draft?.pinCode || activeBuilding?.pinCode || '',
       checkType: draft?.checkType || defaultCheck.checkType,
       preferredTime: draft?.preferredTime || 'morning',
     },
@@ -98,7 +108,8 @@ export default function RequestFormScreen() {
       checkTitle: check.checkTitle,
       preferredTime: values.preferredTime,
       flow,
-      propertyType: 'Home',
+      buildingStage: selectedStage,
+      propertyType: BUILDING_TYPE_LABELS[selectedType],
     });
 
     const sent = await sendDraftOtp();
@@ -109,55 +120,67 @@ export default function RequestFormScreen() {
 
   const sectionTitle =
     flowParam === 'verify_report'
-      ? 'VERIFY MY REPORT'
+      ? 'Verify my report'
       : flowParam === 'explain_report'
-        ? 'EXPLAIN MY REPORT'
-        : 'GET IT DONE FOR ME';
+        ? 'Explain my report'
+        : 'Get it done for me';
 
   return (
-    <BlueScreen contentStyle={styles.content}>
+    <BlueScreen scroll={false} contentStyle={styles.content}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
       >
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
         <UrCheckerLogo style={styles.logo} />
         <Text style={styles.eyebrow}>{sectionTitle}</Text>
 
         <MrCheckerMessage
-          message="TELL ME WHERE YOUR SITE IS."
+          message="Tell me where your site / property is."
           expression="pointing"
           characterSize={92}
           style={styles.mascot}
         />
 
         <WhiteCard bordered style={styles.card}>
-          <Text style={styles.cardHeading}>ABOUT YOU</Text>
+          <Text style={styles.cardHeading}>About you</Text>
           <Controller
             control={control}
             name="fullName"
             render={({ field: { value, onChange, onBlur } }) => (
-              <View style={styles.fieldWrap}>
-                <TextInput
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  placeholder="Full name"
-                  placeholderTextColor={colors.text.secondary}
-                  style={styles.input}
-                  autoCapitalize="words"
-                />
-                <User color={colors.brand.electric} size={20} />
+              <View>
+                <Text style={styles.fieldLabel}>Full name</Text>
+                <View style={styles.fieldWrap}>
+                  <TextInput
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    placeholder="Full name"
+                    placeholderTextColor={colors.text.secondary}
+                    style={styles.input}
+                    autoCapitalize="words"
+                  />
+                  <View style={styles.iconSlot}>
+                    <AppIcon name="user" color={colors.brand.electric} size={20} />
+                  </View>
+                </View>
               </View>
             )}
           />
           {errors.fullName ? <Text style={styles.error}>{errors.fullName.message}</Text> : null}
 
-          <View style={styles.row}>
-            <View style={styles.flex}>
-              <Controller
-                control={control}
-                name="mobile"
-                render={({ field: { value, onChange, onBlur } }) => (
+          <Controller
+            control={control}
+            name="mobile"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <View>
+                <Text style={styles.fieldLabel}>Mobile</Text>
+                <View style={styles.fieldWrap}>
                   <TextInput
                     value={value}
                     onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, 10))}
@@ -165,42 +188,47 @@ export default function RequestFormScreen() {
                     keyboardType="phone-pad"
                     placeholder="10-digit mobile"
                     placeholderTextColor={colors.text.secondary}
-                    style={styles.inputRow}
+                    style={styles.input}
                   />
-                )}
-              />
-            </View>
-            <View style={styles.flex}>
-              <Controller
-                control={control}
-                name="email"
-                render={({ field: { value, onChange, onBlur } }) => (
-                  <View style={styles.fieldWrapCompact}>
-                    <TextInput
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      placeholder="Email address"
-                      placeholderTextColor={colors.text.secondary}
-                      style={[styles.inputRow, styles.inputNoBorder]}
-                    />
-                    <Mail color={colors.brand.electric} size={18} />
+                </View>
+              </View>
+            )}
+          />
+          {errors.mobile ? <Text style={styles.error}>{errors.mobile.message}</Text> : null}
+
+          <Controller
+            control={control}
+            name="email"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <View>
+                <Text style={styles.fieldLabel}>Email</Text>
+                <View style={styles.fieldWrap}>
+                  <TextInput
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    placeholder="Email address"
+                    placeholderTextColor={colors.text.secondary}
+                    style={styles.input}
+                  />
+                  <View style={styles.iconSlot}>
+                    <AppIcon name="mail" color={colors.brand.electric} size={18} />
                   </View>
-                )}
-              />
-            </View>
-          </View>
-          {errors.mobile || errors.email ? (
-            <Text style={styles.error}>
-              {errors.mobile?.message || errors.email?.message}
-            </Text>
-          ) : null}
+                </View>
+              </View>
+            )}
+          />
+          {errors.email ? <Text style={styles.error}>{errors.email.message}</Text> : null}
         </WhiteCard>
 
         <WhiteCard bordered style={styles.card}>
-          <Text style={styles.cardHeading}>YOUR SITE</Text>
+          <View style={styles.siteHeadingRow}>
+            <Text style={styles.cardHeading}>Your site</Text>
+            <Text style={styles.regionLabel}>Delhi NCR</Text>
+          </View>
           <Controller
             control={control}
             name="city"
@@ -224,41 +252,49 @@ export default function RequestFormScreen() {
             )}
           />
           <View style={styles.row}>
-            <View style={[styles.flex, styles.fieldWrap]}>
+            <View style={styles.flex}>
+              <Text style={styles.fieldLabel}>Site address</Text>
+              <View style={styles.fieldWrap}>
+                <Controller
+                  control={control}
+                  name="address"
+                  render={({ field: { value, onChange, onBlur } }) => (
+                    <>
+                      <TextInput
+                        value={value}
+                        onChangeText={onChange}
+                        onBlur={onBlur}
+                        placeholder="Site address"
+                        placeholderTextColor={colors.text.secondary}
+                        style={styles.input}
+                      />
+                      <View style={styles.iconSlot}>
+                        <AppIcon name="mapPin" color={colors.brand.electric} size={20} />
+                      </View>
+                    </>
+                  )}
+                />
+              </View>
+            </View>
+            <View style={styles.pinCol}>
+              <Text style={styles.fieldLabel}>PIN</Text>
               <Controller
                 control={control}
-                name="address"
+                name="pinCode"
                 render={({ field: { value, onChange, onBlur } }) => (
-                  <>
-                    <TextInput
-                      value={value}
-                      onChangeText={onChange}
-                      onBlur={onBlur}
-                      placeholder="Site address"
-                      placeholderTextColor={colors.text.secondary}
-                      style={[styles.inputRow, styles.inputNoBorder, styles.flex]}
-                    />
-                    <MapPin color={colors.brand.electric} size={20} />
-                  </>
+                  <TextInput
+                    value={value}
+                    onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, 6))}
+                    onBlur={onBlur}
+                    keyboardType="number-pad"
+                    placeholder="PIN"
+                    maxLength={6}
+                    placeholderTextColor={colors.text.secondary}
+                    style={styles.pinInput}
+                  />
                 )}
               />
             </View>
-            <Controller
-              control={control}
-              name="pinCode"
-              render={({ field: { value, onChange, onBlur } }) => (
-                <TextInput
-                  value={value}
-                  onChangeText={(text) => onChange(text.replace(/\D/g, '').slice(0, 6))}
-                  onBlur={onBlur}
-                  keyboardType="number-pad"
-                  placeholder="PIN"
-                  maxLength={6}
-                  placeholderTextColor={colors.text.secondary}
-                  style={styles.pinInput}
-                />
-              )}
-            />
           </View>
           {errors.address || errors.pinCode || errors.city ? (
             <Text style={styles.error}>
@@ -268,13 +304,13 @@ export default function RequestFormScreen() {
         </WhiteCard>
 
         <WhiteCard bordered style={styles.card}>
-          <Text style={styles.cardHeading}>YOUR CHECK</Text>
+          <Text style={styles.cardHeading}>Your check</Text>
           <Pressable
             onPress={() => setCheckPickerOpen((open) => !open)}
             style={styles.selectRow}
           >
             <Text style={styles.selectText}>{selectedCheck.label}</Text>
-            <ChevronDown color={colors.brand.navy} size={20} />
+            <AppIcon name="chevronDown" color={colors.brand.navy} size={20} />
           </Pressable>
           {checkPickerOpen ? (
             <View style={styles.checkList}>
@@ -323,15 +359,17 @@ export default function RequestFormScreen() {
           />
         </WhiteCard>
 
-        <Text style={styles.footerNote}>
-          No payment now. Formal quote by email in {APP_CONFIG.quoteSlaHours} hrs.
-        </Text>
-        <PrimaryButton
-          title="SEND TO MR. CHECKER →"
-          onPress={handleSubmit(onSubmit)}
-          loading={isSubmitting}
-          style={styles.cta}
-        />
+        </ScrollView>
+        <View style={styles.footer}>
+          <Text style={styles.footerNote}>
+            No payment now. Formal quote by email in {APP_CONFIG.quoteSlaHours} hrs.
+          </Text>
+          <PrimaryButton
+            title="Send to Mr. Checker →"
+            onPress={handleSubmit(onSubmit)}
+            loading={isSubmitting}
+          />
+        </View>
       </KeyboardAvoidingView>
     </BlueScreen>
   );
@@ -339,11 +377,15 @@ export default function RequestFormScreen() {
 
 const styles = StyleSheet.create({
   content: {
+    flex: 1,
     paddingTop: spacing.md,
-    gap: spacing.md,
   },
   flex: {
     flex: 1,
+  },
+  scrollContent: {
+    gap: spacing.md,
+    paddingBottom: spacing.md,
   },
   logo: {
     marginBottom: spacing.xs,
@@ -353,7 +395,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.text.onBlueMuted,
     letterSpacing: 0.4,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
   },
   mascot: {
@@ -367,7 +408,25 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.brand.electric,
     letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    marginBottom: spacing.xs,
+  },
+  siteHeadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  regionLabel: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 12,
+    color: colors.brand.navy,
+    letterSpacing: 0.3,
+    marginBottom: spacing.xs,
+  },
+  fieldLabel: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 12,
+    color: colors.text.secondary,
     marginBottom: spacing.xs,
   },
   fieldWrap: {
@@ -376,49 +435,37 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border.light,
     borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.sm,
     minHeight: 48,
-    gap: spacing.sm,
+    overflow: 'hidden',
   },
-  fieldWrapCompact: {
-    flexDirection: 'row',
+  iconSlot: {
+    width: 28,
+    height: 28,
+    flexShrink: 0,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border.light,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.sm,
-    minHeight: 48,
-    gap: spacing.xs,
+    justifyContent: 'center',
   },
   input: {
     flex: 1,
+    minWidth: 0,
     fontFamily: fontFamilies.medium,
     fontSize: 15,
     color: colors.brand.navy,
     paddingVertical: spacing.sm,
-  },
-  inputRow: {
-    borderWidth: 1,
-    borderColor: colors.border.light,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    minHeight: 48,
-    fontFamily: fontFamilies.medium,
-    fontSize: 14,
-    color: colors.brand.navy,
-  },
-  inputNoBorder: {
-    borderWidth: 0,
-    paddingHorizontal: 0,
-    minHeight: 44,
+    paddingRight: spacing.sm,
   },
   row: {
     flexDirection: 'row',
     gap: spacing.sm,
-    alignItems: 'center',
+    alignItems: 'flex-end',
+  },
+  pinCol: {
+    width: 92,
   },
   pinInput: {
-    width: 92,
+    width: '100%',
     borderWidth: 1,
     borderColor: colors.border.light,
     borderRadius: radius.md,
@@ -450,7 +497,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 13,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
   },
   pillTextActive: {
     color: colors.white,
@@ -499,16 +545,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.brand.navy,
   },
+  footer: {
+    paddingTop: spacing.sm,
+    gap: spacing.sm,
+  },
   footerNote: {
     textAlign: 'center',
     fontFamily: fontFamilies.medium,
     fontSize: 12,
     color: colors.text.onBlueMuted,
-    marginTop: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  cta: {
-    marginBottom: spacing.lg,
   },
   error: {
     fontFamily: fontFamilies.medium,

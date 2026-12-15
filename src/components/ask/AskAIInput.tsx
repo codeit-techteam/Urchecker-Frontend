@@ -7,7 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Camera, Mic, X } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { mediaService } from '@/services/media/mediaService';
 import type { ChatAttachment } from '@/types';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
@@ -106,7 +106,7 @@ export function AskAIInput({
                   hitSlop={8}
                   accessibilityLabel="Remove photo"
                 >
-                  <X size={12} color={colors.white} />
+                  <AppIcon name="close" size={12} color={colors.white} />
                 </Pressable>
               </View>
             ) : null,
@@ -132,7 +132,12 @@ export function AskAIInput({
             accessibilityLabel="Attach photo"
             style={styles.iconBtn}
           >
-            <Camera size={22} color={colors.brand.electric} strokeWidth={2.2} />
+            <AppIcon
+              name="camera"
+              size={22}
+              color={colors.brand.electric}
+              strokeWidth={2.35}
+            />
           </Pressable>
           <Pressable
             onPress={onMic}
@@ -140,7 +145,12 @@ export function AskAIInput({
             accessibilityLabel="Voice input"
             style={styles.iconBtn}
           >
-            <Mic size={22} color={colors.brand.electric} strokeWidth={2.2} />
+            <AppIcon
+              name="mic"
+              size={22}
+              color={colors.brand.electric}
+              strokeWidth={2.35}
+            />
           </Pressable>
         </View>
       </View>
@@ -178,7 +188,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.white,
     borderWidth: 1.5,
-    borderColor: colors.border.light,
+    borderColor: colors.border.default,
     borderRadius: radius.pill,
     paddingLeft: spacing.lg,
     paddingRight: spacing.sm,

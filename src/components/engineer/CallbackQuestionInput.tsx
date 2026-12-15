@@ -121,7 +121,7 @@ export function CallbackQuestionInput({
           ) : null}
         </View>
         <Pressable style={styles.addBtn} onPress={addPhoto}>
-          <Text style={styles.addBtnText}>+ ADD</Text>
+          <Text style={styles.addBtnText}>+ Add</Text>
         </Pressable>
       </View>
     </View>

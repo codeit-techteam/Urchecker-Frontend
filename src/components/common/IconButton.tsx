@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
     borderColor: colors.white,
   },
   pressed: {
-    opacity: 0.85,
+    opacity: 0.88,
+    transform: [{ scale: 0.96 }],
   },
 });

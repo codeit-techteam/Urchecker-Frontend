@@ -28,7 +28,12 @@ export function UniversityProgressCard({
         </Text>
       </View>
       <View style={styles.track}>
-        <View style={[styles.fill, { width: `${percent}%` }]} />
+        <View
+          style={[
+            styles.fill,
+            { width: `${Math.max(percent, completedCourses > 0 ? 8 : 0)}%` },
+          ]}
+        />
       </View>
     </View>
   );
@@ -37,10 +42,11 @@ export function UniversityProgressCard({
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.55)',
-    borderRadius: radius.lg,
-    backgroundColor: 'rgba(16,26,58,0.18)',
-    padding: spacing.md,
+    borderColor: 'rgba(255,255,255,0.72)',
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
   },
   row: {
     flexDirection: 'row',
@@ -50,19 +56,21 @@ const styles = StyleSheet.create({
   },
   label: {
     flex: 1,
-    fontFamily: fontFamilies.semibold,
-    fontSize: 11,
+    fontFamily: fontFamilies.bold,
+    fontSize: 12,
     color: colors.white,
+    letterSpacing: 0.4,
     textTransform: 'uppercase',
   },
   badge: {
-    fontFamily: fontFamilies.medium,
+    fontFamily: fontFamilies.semibold,
     fontSize: 11,
     color: colors.text.onBlueMuted,
+    textTransform: 'uppercase',
   },
   track: {
     marginTop: spacing.sm,
-    height: 6,
+    height: 7,
     borderRadius: radius.full,
     backgroundColor: 'rgba(255,255,255,0.28)',
     overflow: 'hidden',

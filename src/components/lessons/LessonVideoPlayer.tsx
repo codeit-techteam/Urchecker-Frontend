@@ -7,7 +7,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { Captions, Pause, Play } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { MrCheckerCharacter } from '@/components/mr-checker/MrCheckerCharacter';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 
@@ -107,7 +107,7 @@ export function LessonVideoPlayer({
     <View style={[styles.card, style]}>
       <View style={styles.demoStage}>
         {titleHint ? <Text style={styles.hint}>{titleHint}</Text> : null}
-        <MrCheckerCharacter expression="thinking" size={140} />
+        <MrCheckerCharacter expression="explaining" size={132} />
         <View style={styles.demoBadge}>
           <Text style={styles.demoBadgeText}>
             {videoUrl ? 'Preview player' : 'Demo player'}
@@ -124,9 +124,9 @@ export function LessonVideoPlayer({
 
       <Pressable style={styles.playFab} onPress={togglePlay}>
         {playing ? (
-          <Pause size={26} color={colors.white} fill={colors.white} />
+          <AppIcon name="pause" size={26} color={colors.white} filled />
         ) : (
-          <Play size={26} color={colors.white} fill={colors.white} />
+          <AppIcon name="play" size={26} color={colors.white} filled />
         )}
       </Pressable>
 
@@ -144,7 +144,8 @@ export function LessonVideoPlayer({
           {formatClock(positionSec)} / {formatClock(durationSeconds)}
         </Text>
         <Pressable onPress={() => setShowCaptions((v) => !v)} hitSlop={8}>
-          <Captions
+          <AppIcon
+            name="captions"
             color={showCaptions ? colors.white : 'rgba(255,255,255,0.45)'}
             size={18}
           />
@@ -192,7 +193,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 10,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
   },
   demoNote: {
     position: 'absolute',

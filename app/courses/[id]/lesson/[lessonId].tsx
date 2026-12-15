@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowRight, Check, FileText } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueStackHeader } from '@/components/common/BlueStackHeader';
 import { WhiteCard } from '@/components/cards/WhiteCard';
 import { LessonVideoPlayer } from '@/components/lessons/LessonVideoPlayer';
@@ -72,6 +72,7 @@ export default function LessonScreen() {
         <BlueStackHeader
           title={`Lesson ${lessonIndex + 1} of ${course.lessons.length}`}
           badge={`${lesson.durationMinutes} min`}
+          fallbackHref="/(tabs)/university"
         />
 
         <LessonVideoPlayer
@@ -90,7 +91,7 @@ export default function LessonScreen() {
           <Text style={styles.takeawayLabel}>Key takeaways</Text>
           {lesson.takeaways.map((item) => (
             <View key={item} style={styles.takeawayRow}>
-              <Check size={16} color={colors.brand.electric} />
+              <AppIcon name="check" size={16} color={colors.brand.electric} />
               <Text style={styles.takeawayText}>{item}</Text>
             </View>
           ))}
@@ -101,12 +102,12 @@ export default function LessonScreen() {
             style={styles.pdfRow}
             onPress={() => router.push(`/courses/guides/${lesson.pdfGuideId}`)}
           >
-            <FileText size={20} color={colors.white} />
+            <AppIcon name="pdf" size={20} color={colors.white} />
             <View style={styles.pdfText}>
               <Text style={styles.pdfTitle}>{lesson.pdfTitle ?? 'Lesson guide'}</Text>
               <Text style={styles.pdfMeta}>PDF · open guide</Text>
             </View>
-            <ArrowRight size={18} color={colors.white} />
+            <AppIcon name="arrowRight" size={18} color={colors.white} />
           </Pressable>
         ) : null}
 
@@ -118,7 +119,7 @@ export default function LessonScreen() {
             <Text style={styles.nextText}>
               {nextLesson ? 'Next lesson' : 'Finish course'}
             </Text>
-            <ArrowRight size={18} color={colors.brand.electric} />
+            <AppIcon name="arrowRight" size={18} color={colors.brand.electric} />
           </Pressable>
         </View>
       </ScrollView>
@@ -134,15 +135,16 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.semibold,
     fontSize: 12,
     color: colors.text.onBlueMuted,
-    textTransform: 'uppercase',
     marginBottom: spacing.xs,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
   },
   lessonTitle: {
     fontFamily: fontFamilies.bold,
     fontSize: 22,
     color: colors.white,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
+    textTransform: 'uppercase',
   },
   description: {
     fontFamily: fontFamilies.regular,
@@ -156,8 +158,9 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 12,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
     marginBottom: spacing.md,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   takeawayRow: {
     flexDirection: 'row',
@@ -207,6 +210,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.white,
     textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   nextBtn: {
     flex: 1.2,
@@ -225,5 +229,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.brand.electric,
     textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
 });

@@ -97,7 +97,6 @@ export const typography = {
     fontWeight: fontWeights.bold,
     lineHeight: fontSizes.md * lineHeights.tight,
     letterSpacing: 0.4,
-    textTransform: 'uppercase' as const,
   },
   label: {
     fontFamily: fontFamilies.semibold,
@@ -105,6 +104,5 @@ export const typography = {
     fontWeight: fontWeights.semibold,
     lineHeight: fontSizes.sm * lineHeights.normal,
     letterSpacing: 0.3,
-    textTransform: 'uppercase' as const,
   },
 } as const;

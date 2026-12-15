@@ -6,7 +6,6 @@ import {
   parseTopic,
   type CreateCallbackInput,
 } from '@/services/ask/callback.service';
-import { MOCK_SEED_CALLBACKS } from '@/services/ask/ask.mock';
 import {
   CallbackStatus,
   CallbackTopic,
@@ -65,11 +64,9 @@ const emptyForm: CallbackFormState = {
 export const useCallbackStore = create<CallbackState>()(
   persist(
     (set, get) => {
-      callbackService.hydrate(MOCK_SEED_CALLBACKS);
-
       return {
         ...emptyForm,
-        callbacks: MOCK_SEED_CALLBACKS,
+        callbacks: [],
         availableSlots: [],
         isLoadingSlots: false,
         isBooking: false,

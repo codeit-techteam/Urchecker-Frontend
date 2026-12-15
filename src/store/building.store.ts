@@ -8,52 +8,38 @@ type BuildingState = {
   activeBuildingId: string | null;
   selectedStage: BuildingStage;
   selectedType: BuildingType;
+  isHydrated: boolean;
+  setHydrated: () => void;
   setStage: (stage: BuildingStage) => void;
   setType: (type: BuildingType) => void;
   addBuilding: (building: Omit<Building, 'id' | 'createdAt' | 'completedChecks'>) => string;
   updateBuilding: (id: string, patch: Partial<Building>) => void;
   setActiveBuilding: (id: string) => void;
   markCheckComplete: (checkId: string) => void;
+  ensureOnboardingBuilding: () => string;
   getActiveBuilding: () => Building | null;
 };
 
-const defaultBuilding: Building = {
-  id: 'bldg-1',
-  name: 'My Plot',
-  buildingStage: 'plot',
-  buildingType: 'home',
-  city: 'Gurugram',
-  area: 'Sector 57',
-  address: 'Plot 214, Sector 57',
-  pinCode: '122003',
-  isActive: true,
-  isHome: true,
-  completedChecks: ['check-1'],
-  createdAt: new Date().toISOString(),
-};
-
-const secondaryBuilding: Building = {
-  id: 'bldg-2',
-  name: 'My Flat',
-  buildingStage: 'buying',
-  buildingType: 'home',
-  city: 'Noida',
-  area: 'Sector 150',
-  address: 'Tower B, Sector 150',
-  pinCode: '201310',
-  isActive: false,
-  isHome: true,
-  completedChecks: [],
-  createdAt: new Date().toISOString(),
-};
+function buildingNameFor(stage: BuildingStage, type: BuildingType): string {
+  if (stage === 'plot') return 'My Plot';
+  if (stage === 'buying') return 'My Flat';
+  if (type === 'home') return 'My Home';
+  if (type === 'office') return 'My Office';
+  if (type === 'shop') return 'My Shop';
+  if (type === 'factory') return 'My Factory';
+  return 'My Building';
+}
 
 export const useBuildingStore = create<BuildingState>()(
   persist(
     (set, get) => ({
-      buildings: [defaultBuilding, secondaryBuilding],
-      activeBuildingId: defaultBuilding.id,
+      buildings: [],
+      activeBuildingId: null,
       selectedStage: 'plot',
       selectedType: 'home',
+      isHydrated: false,
+
+      setHydrated: () => set({ isHydrated: true }),
 
       setStage: (stage) => {
         set({ selectedStage: stage });
@@ -108,6 +94,27 @@ export const useBuildingStore = create<BuildingState>()(
         }));
       },
 
+      ensureOnboardingBuilding: () => {
+        const { selectedStage, selectedType, buildings, activeBuildingId } = get();
+        const active = buildings.find((b) => b.id === activeBuildingId);
+        if (active) {
+          get().updateBuilding(active.id, {
+            buildingStage: selectedStage,
+            buildingType: selectedType,
+            name: active.name || buildingNameFor(selectedStage, selectedType),
+          });
+          return active.id;
+        }
+        return get().addBuilding({
+          name: buildingNameFor(selectedStage, selectedType),
+          buildingStage: selectedStage,
+          buildingType: selectedType,
+          city: '',
+          isActive: true,
+          isHome: selectedType === 'home',
+        });
+      },
+
       markCheckComplete: (checkId) => {
         const activeId = get().activeBuildingId;
         if (!activeId) return;
@@ -128,6 +135,26 @@ export const useBuildingStore = create<BuildingState>()(
     {
       name: 'urchecker-buildings',
       storage: createJSONStorage(() => getSafeStorage()),
+      partialize: (s) => ({
+        buildings: s.buildings,
+        activeBuildingId: s.activeBuildingId,
+        selectedStage: s.selectedStage,
+        selectedType: s.selectedType,
+      }),
+      onRehydrateStorage: () => (_state, error) => {
+        if (error) {
+          console.warn('[buildings] persist rehydrate failed', error);
+        }
+        useBuildingStore.getState().setHydrated();
+      },
     },
   ),
 );
+
+if (typeof setTimeout !== 'undefined') {
+  setTimeout(() => {
+    if (!useBuildingStore.getState().isHydrated) {
+      useBuildingStore.getState().setHydrated();
+    }
+  }, 2500);
+}

@@ -29,12 +29,12 @@ export function computeJourneyProgress(input: {
 export function buildingCardTitle(building: Building): string {
   const kind =
     building.buildingStage === 'buying'
-      ? 'FLAT'
+      ? 'Flat'
       : building.buildingStage === 'plot'
-        ? 'PLOT'
-        : building.name.replace(/^My\s+/i, '').toUpperCase();
-  const area = building.area?.toUpperCase() ?? '';
-  const city = building.city.toUpperCase();
+        ? 'Plot'
+        : building.name.replace(/^My\s+/i, '');
+  const area = building.area ?? '';
+  const city = building.city;
   return area ? `${kind} · ${area}, ${city}` : `${kind} · ${city}`;
 }
 

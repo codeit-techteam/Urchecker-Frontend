@@ -48,7 +48,7 @@ apiClient.interceptors.response.use(
 
     return Promise.reject({
       message,
-      code: error.response?.data?.error?.code || error.code || 'UNKNOWN',
+      code: error.response?.data?.error?.code || error.code || 'Unknown',
       status: error.response?.status,
       original: error,
     });

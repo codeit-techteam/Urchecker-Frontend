@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, CircleHelp, Play } from 'lucide-react-native';
+import { AppIcon } from '@/components/icons';
 import { BlueScreen } from '@/components/common/BlueScreen';
 import { PrimaryButton } from '@/components/buttons/PrimaryButton';
 import { WhiteCard } from '@/components/cards/WhiteCard';
@@ -11,6 +11,8 @@ import { ReportGauge } from '@/components/report/ReportGauge';
 import { useRequestStore } from '@/store';
 import { reportService } from '@/services/report/report.service';
 import { MOCK_REPORT } from '@/mocks/requests';
+import { displayCheckTitle } from '@/utils/requestUi';
+import { goBackOrReplace } from '@/utils/navigation';
 import { colors, fontFamilies, radius, spacing } from '@/theme';
 import type { RequestReportSummary } from '@/types';
 
@@ -43,7 +45,7 @@ export default function RequestReportScreen() {
     return (
       <BlueScreen>
         <Text style={styles.missing}>Request not found.</Text>
-        <PrimaryButton title="Back" onPress={() => router.back()} />
+        <PrimaryButton title="Back" onPress={() => goBackOrReplace(router, '/(tabs)/requests')} />
       </BlueScreen>
     );
   }
@@ -61,24 +63,24 @@ export default function RequestReportScreen() {
   return (
     <BlueScreen contentStyle={styles.content}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backBtn}>
-          <ChevronLeft color={colors.white} size={22} />
+        <Pressable onPress={() => goBackOrReplace(router, id ? `/requests/${id}` : '/(tabs)/requests')} style={styles.backBtn}>
+          <AppIcon name="chevronLeft" color={colors.white} size={22} />
         </Pressable>
         <Text style={styles.headerId}>{request.id}</Text>
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>REPORT READY</Text>
+          <Text style={styles.badgeText}>Report ready</Text>
         </View>
       </View>
 
       <MrCheckerMessage
-        message="GOOD NEWS! HERE'S WHAT YOUR REPORT REALLY SAYS."
+        message="Good news! Here's what your report really says."
         expression="celebration"
         characterSize={74}
         style={styles.mascot}
       />
 
       <WhiteCard bordered style={styles.gaugeCard}>
-        <YellowHighlight text={display.summaryLabel} style={styles.highlight} />
+        <YellowHighlight text={displayCheckTitle(display.summaryLabel)} style={styles.highlight} />
         <ReportGauge
           level={display.gaugeLevel}
           bearingCapacity={display.bearingCapacity}
@@ -91,10 +93,10 @@ export default function RequestReportScreen() {
       </WhiteCard>
 
       <WhiteCard bordered style={styles.meaningCard}>
-        <Text style={styles.sectionTitle}>WHAT THIS MEANS</Text>
+        <Text style={styles.sectionTitle}>What this means</Text>
         {display.findings.map((line) => (
           <View key={line} style={styles.bulletRow}>
-            <Text style={styles.check}>✓</Text>
+            <AppIcon name="check" size={14} state="success" strokeWidth={2.6} />
             <Text style={styles.bulletText}>{line}</Text>
           </View>
         ))}
@@ -102,10 +104,10 @@ export default function RequestReportScreen() {
 
       <View style={styles.nextBox}>
         <View style={styles.nextIcon}>
-          <CircleHelp color={colors.white} size={18} />
+          <AppIcon name="help" color={colors.white} size={18} />
         </View>
         <View style={styles.nextCopy}>
-          <Text style={styles.nextTitle}>WHAT TO DO NEXT</Text>
+          <Text style={styles.nextTitle}>What to do next</Text>
           <Text style={styles.nextBody}>{display.nextAction}</Text>
         </View>
       </View>
@@ -114,14 +116,14 @@ export default function RequestReportScreen() {
         <WhiteCard style={styles.episodeCard}>
           <View style={styles.episodeCopy}>
             <Text style={styles.episodeMeta}>
-              {display.nextLessonEpisode || 'EP 02'} · NEXT CHECK
+              {display.nextLessonEpisode || 'EP 02'} · Next check
             </Text>
             <Text style={styles.episodeTitle}>
-              {display.nextLessonTitle || "WHAT'S UNDER YOUR PLOT"}
+              {displayCheckTitle(display.nextLessonTitle || "What's under your plot")}
             </Text>
           </View>
           <View style={styles.playBtn}>
-            <Play color={colors.white} size={18} fill={colors.white} />
+            <AppIcon name="play" color={colors.white} size={18} filled />
           </View>
         </WhiteCard>
       </Pressable>
@@ -174,6 +176,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.md,
     paddingTop: spacing.xl,
+    paddingBottom: spacing.lg,
     overflow: 'visible',
   },
   highlight: {
@@ -196,7 +199,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 13,
     color: colors.brand.navy,
-    textTransform: 'uppercase',
     marginBottom: spacing.md,
   },
   bulletRow: {
@@ -245,7 +247,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.bold,
     fontSize: 12,
     color: colors.white,
-    textTransform: 'uppercase',
   },
   nextBody: {
     fontFamily: fontFamilies.medium,
@@ -266,13 +267,11 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.medium,
     fontSize: 11,
     color: colors.text.secondary,
-    textTransform: 'uppercase',
   },
   episodeTitle: {
     fontFamily: fontFamilies.bold,
     fontSize: 16,
     color: colors.brand.electric,
-    textTransform: 'uppercase',
   },
   playBtn: {
     width: 40,
